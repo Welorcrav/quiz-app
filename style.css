@@ -1,0 +1,238 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background-color: #520d0d;
+    background-image: url('bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #1c1917;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Jonli qor parchalari */
+#snowCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Asosiy karta */
+.container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    background: rgba(250, 248, 245, 0.94);
+    border: 1px solid #e7e2da;
+    padding: 40px 28px;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.35);
+}
+
+.title-serif {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #1c1917;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: #78716c;
+    font-weight: 300;
+    margin-bottom: 28px;
+}
+
+.input-group {
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.input-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #78716c;
+    margin-bottom: 6px;
+}
+
+.text-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #a8a29e;
+    background: transparent;
+    font-size: 16px;
+    padding: 8px 0;
+    color: #1c1917;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+}
+
+.text-input:focus {
+    border-color: #6b1111;
+}
+
+.pin-input {
+    letter-spacing: 6px;
+    font-size: 18px;
+}
+
+.btn {
+    display: inline-block;
+    width: 100%;
+    margin-top: 20px;
+    background: #5c1010;
+    color: #faf8f5;
+    border: none;
+    padding: 13px 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+.btn-outline {
+    background: transparent;
+    color: #5c1010;
+    border: 1px solid #5c1010;
+    margin-top: 20px;
+}
+
+.error-text {
+    font-size: 12px;
+    color: #991b1b;
+    min-height: 18px;
+    margin-top: 10px;
+}
+
+/* 1. Kirish ekrani */
+#gate {
+    text-align: center;
+}
+
+/* 2. Savol-javob ekrani */
+#game {
+    display: none;
+}
+
+.progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #78716c;
+    margin-bottom: 10px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 2px;
+    background: #e7e2da;
+    margin-bottom: 28px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 10%;
+    background: #5c1010;
+    transition: width 0.35s ease;
+}
+
+.category-tag {
+    display: inline-block;
+    font-size: 11px;
+    color: #5c1010;
+    border: 1px solid #d6c5c5;
+    padding: 4px 10px;
+    margin-bottom: 16px;
+}
+
+.question-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.35;
+    margin-bottom: 24px;
+    color: #1c1917;
+    min-height: 70px;
+}
+
+.answer-area {
+    width: 100%;
+    min-height: 100px;
+    border: 1px solid #d6d3d1;
+    background: #ffffff;
+    padding: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1c1917;
+    outline: none;
+    resize: vertical;
+}
+
+.answer-area:focus {
+    border-color: #5c1010;
+}
+
+/* 3. Yakuniy ekran */
+#finish {
+    display: none;
+    text-align: center;
+}
+
+.finish-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #57534e;
+    font-weight: 300;
+    margin-top: 12px;
+}
+
+.ask-box {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid #e7e2da;
+    text-align: left;
+}
+
+.ask-note {
+    font-size: 12px;
+    color: #78716c;
+    line-height: 1.5;
+    margin-top: 8px;
+}
+
+.ask-textarea {
+    min-height: 75px;
+    margin-top: 8px;
+}
+
+.ask-btn {
+    margin-top: 10px;
+}

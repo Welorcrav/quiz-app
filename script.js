@@ -61,6 +61,7 @@ var currentIndex = 0;
 var playerName = "";
 var qaUnsubscribe = null;
 var dailyUnsubscribe = null;
+var dailyTimerInterval = null;
 var allUsersCache = [];
 var allQuestionsCache = [];
 var selectedAdminUser = null;
@@ -345,10 +346,11 @@ function sendUserQuestion() {
 }
 
 // =========================
-// ADMIN: KUNLIK SAVOL QO'SHISH
+// ADMIN: KUNLIK SAVOL QO'SHISH (VAQTI BILAN)
 // =========================
 function addDailyQuestion() {
     var targetVal = document.getElementById('dailyTargetInput').value.trim();
+    var timeVal = document.getElementById('dailyTimeInput').value;
     var qVal = document.getElementById('dailyQuestionInput').value.trim();
     var msgEl = document.getElementById('adminDailyMsg');
 
@@ -363,18 +365,29 @@ function addDailyQuestion() {
         targetName = targetVal;
     }
 
+    var releaseTime = 0;
+    if (timeVal && timeVal !== "") {
+        releaseTime = new Date(timeVal).getTime();
+    }
+
     db.collection('daily_questions').add({
         target: targetName,
         question: qVal,
+        releaseAt: releaseTime,
         answers: {},
         createdAt: Date.now()
     }).then(function () {
         document.getElementById('dailyQuestionInput').value = "";
+        document.getElementById('dailyTimeInput').value = "";
         msgEl.style.color = "#185936";
-        msgEl.innerText = "Kunlik savol qo'shildi!";
+        if (releaseTime > Date.now()) {
+            msgEl.innerText = "Kunlik savol belgilangan vaqtga qo'yildi!";
+        } else {
+            msgEl.innerText = "Kunlik savol qo'shildi!";
+        }
         setTimeout(function () {
             msgEl.innerText = "";
-        }, 2000);
+        }, 2500);
     }).catch(function () {
         msgEl.style.color = "#991b1b";
         msgEl.innerText = "Xatolik yuz berdi.";
@@ -389,9 +402,38 @@ function openDailyScreen() {
     loadDailyQuestionsForUser();
 }
 
+function formatCountdown(ms) {
+    if (ms <= 0) {
+        return "0 soniya";
+    }
+    var totalSeconds = Math.floor(ms / 1000);
+    var days = Math.floor(totalSeconds / 86400);
+    var hours = Math.floor((totalSeconds % 86400) / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+
+    var parts = [];
+    if (days > 0) {
+        parts.push(days + " kun");
+    }
+    if (hours > 0 || days > 0) {
+        parts.push(hours + " soat");
+    }
+    if (minutes > 0 || hours > 0 || days > 0) {
+        parts.push(minutes + " daqiqa");
+    }
+    parts.push(seconds + " soniya");
+
+    return parts.join(" ");
+}
+
 function loadDailyQuestionsForUser() {
     if (dailyUnsubscribe) {
         dailyUnsubscribe();
+    }
+    if (dailyTimerInterval) {
+        clearInterval(dailyTimerInterval);
+        dailyTimerInterval = null;
     }
 
     var listEl = document.getElementById('dailyList');
@@ -400,8 +442,14 @@ function loadDailyQuestionsForUser() {
     dailyUnsubscribe = db.collection('daily_questions')
         .orderBy('createdAt', 'desc')
         .onSnapshot(function (snapshot) {
+            if (dailyTimerInterval) {
+                clearInterval(dailyTimerInterval);
+                dailyTimerInterval = null;
+            }
+
             listEl.innerHTML = "";
             var foundCount = 0;
+            var countdownItems = [];
 
             snapshot.forEach(function (doc) {
                 var item = doc.data();
@@ -416,10 +464,10 @@ function loadDailyQuestionsForUser() {
 
                 if (isForMe) {
                     foundCount = foundCount + 1;
-                    var myKey = playerName.toLowerCase();
-                    var myAnswer = "";
-                    if (item.answers && item.answers[myKey]) {
-                        myAnswer = item.answers[myKey];
+                    var now = Date.now();
+                    var releaseAt = 0;
+                    if (item.releaseAt) {
+                        releaseAt = item.releaseAt;
                     }
 
                     var card = document.createElement('div');
@@ -430,54 +478,105 @@ function loadDailyQuestionsForUser() {
                     nameEl.innerText = "Kunlik savol #" + foundCount;
                     card.appendChild(nameEl);
 
-                    var qEl = document.createElement('div');
-                    qEl.className = "qa-q";
-                    qEl.innerText = item.question;
-                    card.appendChild(qEl);
+                    // Agar vaqt hali kelmagan bo'lsa -> taymer ko'rsatamiz
+                    if (releaseAt > now) {
+                        var lockText = document.createElement('div');
+                        lockText.className = "qa-q";
+                        lockText.style.color = "#78716c";
+                        lockText.innerText = "Bu savol hali ochilmadi. Qolgan vaqt:";
+                        card.appendChild(lockText);
 
-                    var ansInput = document.createElement('textarea');
-                    ansInput.className = "answer-area";
-                    ansInput.style.minHeight = "56px";
-                    ansInput.style.fontSize = "13px";
-                    ansInput.placeholder = "Javobingizni yozing...";
-                    if (myAnswer !== "") {
-                        ansInput.value = myAnswer;
+                        var timerEl = document.createElement('div');
+                        timerEl.className = "qa-a";
+                        timerEl.style.borderLeftColor = "#5c1010";
+                        timerEl.style.color = "#5c1010";
+                        timerEl.style.background = "#faf5f5";
+                        timerEl.style.fontWeight = "500";
+                        timerEl.innerText = formatCountdown(releaseAt - now);
+                        card.appendChild(timerEl);
+
+                        countdownItems.push({ el: timerEl, targetTime: releaseAt });
+                    } else {
+                        // Vaqt kelgan -> savol va javob yozish maydoni
+                        var myKey = playerName.toLowerCase();
+                        var myAnswer = "";
+                        if (item.answers && item.answers[myKey]) {
+                            myAnswer = item.answers[myKey];
+                        }
+
+                        var qEl = document.createElement('div');
+                        qEl.className = "qa-q";
+                        qEl.innerText = item.question;
+                        card.appendChild(qEl);
+
+                        var ansInput = document.createElement('textarea');
+                        ansInput.className = "answer-area";
+                        ansInput.style.minHeight = "56px";
+                        ansInput.style.fontSize = "13px";
+                        ansInput.placeholder = "Javobingizni yozing...";
+                        if (myAnswer !== "") {
+                            ansInput.value = myAnswer;
+                        }
+                        card.appendChild(ansInput);
+
+                        var saveBtn = document.createElement('button');
+                        saveBtn.type = "button";
+                        saveBtn.className = "qa-refresh-btn";
+                        saveBtn.style.marginTop = "8px";
+                        saveBtn.innerText = "Javobni saqlash";
+
+                        saveBtn.addEventListener('click', (function (id, qText, inputEl, btnEl) {
+                            return function () {
+                                var val = inputEl.value.trim();
+                                if (val === "") {
+                                    return;
+                                }
+                                var updateObj = {};
+                                updateObj["answers." + playerName.toLowerCase()] = val;
+
+                                db.collection('daily_questions').doc(id).update(updateObj).then(function () {
+                                    btnEl.innerText = "Saqlandi!";
+                                    var tgMsg = "📝 Kunlik savolga javob\n👤 Ism: " + playerName + "\n❓ " + qText + "\n\n✍️ Javob: " + val;
+                                    sendToTelegram(tgMsg);
+                                    setTimeout(function () {
+                                        btnEl.innerText = "Javobni saqlash";
+                                    }, 1500);
+                                });
+                            };
+                        })(docId, item.question, ansInput, saveBtn));
+
+                        card.appendChild(saveBtn);
                     }
-                    card.appendChild(ansInput);
 
-                    var saveBtn = document.createElement('button');
-                    saveBtn.type = "button";
-                    saveBtn.className = "qa-refresh-btn";
-                    saveBtn.style.marginTop = "8px";
-                    saveBtn.innerText = "Javobni saqlash";
-
-                    saveBtn.addEventListener('click', (function (id, qText, inputEl, btnEl) {
-                        return function () {
-                            var val = inputEl.value.trim();
-                            if (val === "") {
-                                return;
-                            }
-                            var updateObj = {};
-                            updateObj["answers." + playerName.toLowerCase()] = val;
-
-                            db.collection('daily_questions').doc(id).update(updateObj).then(function () {
-                                btnEl.innerText = "Saqlandi!";
-                                var tgMsg = "📝 Kunlik savolga javob\n👤 Ism: " + playerName + "\n❓ " + qText + "\n\n✍️ Javob: " + val;
-                                sendToTelegram(tgMsg);
-                                setTimeout(function () {
-                                    btnEl.innerText = "Javobni saqlash";
-                                }, 1500);
-                            });
-                        };
-                    })(docId, item.question, ansInput, saveBtn));
-
-                    card.appendChild(saveBtn);
                     listEl.appendChild(card);
                 }
             });
 
             if (foundCount === 0) {
                 listEl.innerHTML = '<p class="qa-empty">Hozircha siz uchun kunlik savol yo\'q.</p>';
+            }
+
+            // Har 1 soniyada taymerni yangilab turish
+            if (countdownItems.length > 0) {
+                dailyTimerInterval = setInterval(function () {
+                    var currentNow = Date.now();
+                    var shouldReload = false;
+
+                    for (var i = 0; i < countdownItems.length; i++) {
+                        var diff = countdownItems[i].targetTime - currentNow;
+                        if (diff <= 0) {
+                            shouldReload = true;
+                        } else {
+                            countdownItems[i].el.innerText = formatCountdown(diff);
+                        }
+                    }
+
+                    if (shouldReload) {
+                        clearInterval(dailyTimerInterval);
+                        dailyTimerInterval = null;
+                        loadDailyQuestionsForUser();
+                    }
+                }, 1000);
             }
         });
 }

@@ -129,6 +129,8 @@
                     <span>Yangi kunlik savol qo'shish</span>
                 </div>
                 <input type="text" id="dailyTargetInput" class="text-input" placeholder="Kimga? (bo'sh qoldirsangiz - hammaga)" style="font-size: 13px; margin-bottom: 8px;">
+                <label class="input-label" for="dailyTimeInput" style="margin-top: 6px; margin-bottom: 4px;">Chiqish vaqti (ixtiyoriy)</label>
+                <input type="datetime-local" id="dailyTimeInput" class="text-input" style="font-size: 13px; margin-bottom: 10px;">
                 <textarea id="dailyQuestionInput" class="answer-area" placeholder="Kunlik savolingizni yozing..." style="min-height: 60px; font-size: 13px;"></textarea>
                 <button type="button" class="btn" id="addDailyBtn" style="margin-top: 10px; padding: 10px;">Savolni yuborish</button>
                 <div class="error-text" id="adminDailyMsg" style="min-height: 14px;"></div>
@@ -151,7 +153,7 @@
 
             <button class="btn btn-outline" id="adminLogoutBtn">Chiqish</button>
         </div>
-        
+
     </div>
 
     <!-- Firebase SDK (Compat) -->

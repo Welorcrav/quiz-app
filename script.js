@@ -4,8 +4,8 @@
 var SECRET_PIN = "1205";
 var BOT_TOKEN = "9148037999:AAFmMUVQr9D1NZ7hYnyNDV8VuizLUt8vMJY";
 var CHAT_ID = "8954570167";
-var RENDER_API_URL = "https://SENING-RENDER-LINKING.onrender.com/send_question";
 var RENDER_API_URL = "https://quiz-app-oae6.onrender.com/send_question";
+
 // =========================
 // SAVOLLAR RO'YXATI
 // =========================
@@ -26,11 +26,29 @@ var currentIndex = 0;
 var playerName = "";
 
 // =========================
+// EKRANLARNI ALMASHISH FUNKSIYASI
+// =========================
+function showScreen(screenId) {
+    document.getElementById('gate').style.display = "none";
+    document.getElementById('menu').style.display = "none";
+    document.getElementById('game').style.display = "none";
+    document.getElementById('askScreen').style.display = "none";
+    document.getElementById('finish').style.display = "none";
+
+    document.getElementById(screenId).style.display = "block";
+}
+
+// =========================
 // HODISALARNI ULASH
 // =========================
 document.getElementById('loginBtn').addEventListener('click', checkPin);
+document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
+document.getElementById('openAskBtn').addEventListener('click', openAskScreen);
 document.getElementById('nextBtn').addEventListener('click', submitAnswer);
 document.getElementById('sendQuestionBtn').addEventListener('click', sendUserQuestion);
+document.getElementById('backFromGameBtn').addEventListener('click', goToMenu);
+document.getElementById('backFromAskBtn').addEventListener('click', goToMenu);
+document.getElementById('goToAskFromFinishBtn').addEventListener('click', openAskScreen);
 document.getElementById('restartBtn').addEventListener('click', restartGame);
 
 document.getElementById('pinField').addEventListener('keypress', function (e) {
@@ -40,7 +58,7 @@ document.getElementById('pinField').addEventListener('keypress', function (e) {
 });
 
 // =========================
-// KIRISH VA O'YIN MANTIQI
+// KIRISH VA MENYU
 // =========================
 function checkPin() {
     var nameVal = document.getElementById('nameField').value.trim();
@@ -55,17 +73,36 @@ function checkPin() {
     if (pinVal === SECRET_PIN) {
         err.innerText = "";
         playerName = nameVal;
+        document.getElementById('menuGreeting').innerText = "Salom, " + playerName;
         document.getElementById('playerNameDisplay').innerText = playerName;
         document.getElementById('finishTitle').innerText = "Rahmat, " + playerName;
-        document.getElementById('gate').style.display = "none";
-        document.getElementById('game').style.display = "block";
-        showQuestion();
+        showScreen('menu');
     } else {
         err.innerText = "Kod noto'g'ri.";
         document.getElementById('pinField').value = "";
     }
 }
 
+function goToMenu() {
+    document.getElementById('userQuestionMsg').innerText = "";
+    showScreen('menu');
+}
+
+function startQuiz() {
+    currentIndex = 0;
+    showScreen('game');
+    showQuestion();
+}
+
+function openAskScreen() {
+    document.getElementById('userQuestionInput').value = "";
+    document.getElementById('userQuestionMsg').innerText = "";
+    showScreen('askScreen');
+}
+
+// =========================
+// SAVOL-JAVOB MANTIQI
+// =========================
 function showQuestion() {
     var q = questions[currentIndex];
     document.getElementById('counterText').innerText = "Savol " + (currentIndex + 1) + " / " + questions.length;
@@ -120,8 +157,7 @@ function submitAnswer() {
     if (currentIndex < questions.length) {
         showQuestion();
     } else {
-        document.getElementById('game').style.display = "none";
-        document.getElementById('finish').style.display = "block";
+        showScreen('finish');
     }
 }
 
@@ -164,8 +200,7 @@ function sendUserQuestion() {
 
 function restartGame() {
     currentIndex = 0;
-    document.getElementById('finish').style.display = "none";
-    document.getElementById('game').style.display = "block";
+    showScreen('game');
     showQuestion();
 }
 
@@ -204,13 +239,11 @@ function drawSnowflakeShape(f) {
     for (var arm = 0; arm < 6; arm++) {
         ctx.rotate(Math.PI / 3);
 
-        // Asosiy nur
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(0, -r);
         ctx.stroke();
 
-        // Yuqori shoxlar
         ctx.beginPath();
         ctx.moveTo(0, -r * 0.65);
         ctx.lineTo(-r * 0.25, -r * 0.85);
@@ -218,7 +251,6 @@ function drawSnowflakeShape(f) {
         ctx.lineTo(r * 0.25, -r * 0.85);
         ctx.stroke();
 
-        // O'rta shoxlar
         ctx.beginPath();
         ctx.moveTo(0, -r * 0.35);
         ctx.lineTo(-r * 0.2, -r * 0.5);

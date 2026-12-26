@@ -34,7 +34,16 @@
             <div class="error-text" id="pinError"></div>
         </div>
 
-        <!-- 2. Savol-javob oynasi -->
+        <!-- 2. Tanlov (Menyu) oynasi -->
+        <div id="menu">
+            <div class="title-serif" id="menuGreeting">Salom</div>
+            <p class="subtitle">Nima qilmoqchisiz? Quyidagilardan birini tanlang:</p>
+
+            <button class="btn" id="startQuizBtn">Savollarga javob berish</button>
+            <button class="btn btn-outline" id="openAskBtn">Savol yozib qoldirish</button>
+        </div>
+
+        <!-- 3. Savol-javob oynasi -->
         <div id="game">
             <div class="progress-row">
                 <span id="counterText">Savol 1 / 10</span>
@@ -51,25 +60,32 @@
             <div class="error-text" id="gameError"></div>
 
             <button class="btn" id="nextBtn">Keyingi savol</button>
+            <button class="btn btn-outline" id="backFromGameBtn">Orqaga</button>
         </div>
 
-        <!-- 3. Tugash oynasi -->
+        <!-- 4. Alohida savol yuborish oynasi -->
+        <div id="askScreen">
+            <div class="title-serif">Savol qoldirish</div>
+            <p class="subtitle">Menga biron savolingiz bo'lsa, bemalol yozib yuboring.</p>
+
+            <textarea id="userQuestionInput" class="answer-area ask-textarea" placeholder="Savolingizni shu yerga yozing..."></textarea>
+            <p class="ask-note">
+                Javobim Telegram'ingizga borishi uchun botga bir marta <b>/start</b> bosib, ismingizni yozib qo'ying.
+            </p>
+            <div class="error-text" id="userQuestionMsg"></div>
+
+            <button class="btn ask-btn" id="sendQuestionBtn">Savolni yuborish</button>
+            <button class="btn btn-outline" id="backFromAskBtn">Orqaga</button>
+        </div>
+
+        <!-- 5. Tugash oynasi -->
         <div id="finish">
             <div class="title-serif" id="finishTitle">Rahmat</div>
             <p class="finish-text">
                 Barcha javoblaringiz yuborildi. Vaqt ajratganingiz uchun rahmat, kayfiyatingiz doim yaxshi bo'lsin.
             </p>
 
-            <div class="ask-box">
-                <label class="input-label" for="userQuestionInput">Menga savolingiz bormi? (ixtiyoriy)</label>
-                <textarea id="userQuestionInput" class="answer-area ask-textarea" placeholder="Savolingizni shu yerga yozib qoldiring..."></textarea>
-                <p class="ask-note">
-                    Javobim Telegram'ingizga borishi uchun botga bir marta <b>/start</b> bosib qo'ying.
-                </p>
-                <div class="error-text" id="userQuestionMsg"></div>
-                <button class="btn ask-btn" id="sendQuestionBtn">Savolni yuborish</button>
-            </div>
-
+            <button class="btn" id="goToAskFromFinishBtn">Menga savol qoldirish</button>
             <button class="btn btn-outline" id="restartBtn">Qaytadan o'ynash</button>
         </div>
 

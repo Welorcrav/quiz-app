@@ -44,6 +44,27 @@ function showScreen(screenId) {
 }
 
 // =========================
+// SAHIFA OCHILGANDA LOGINNI TIKLASH
+// =========================
+function restoreSession() {
+    var role = localStorage.getItem('quiz_role');
+    var savedName = localStorage.getItem('quiz_name');
+
+    if (role === "admin") {
+        showScreen('adminScreen');
+        loadAdminQuestions();
+    } else if (role === "user" && savedName) {
+        playerName = savedName;
+        document.getElementById('menuGreeting').innerText = "Salom, " + playerName;
+        document.getElementById('playerNameDisplay').innerText = playerName;
+        document.getElementById('finishTitle').innerText = "Rahmat, " + playerName;
+        showScreen('menu');
+    } else {
+        showScreen('gate');
+    }
+}
+
+// =========================
 // HODISALARNI ULASH
 // =========================
 document.getElementById('loginBtn').addEventListener('click', checkPin);
@@ -58,6 +79,8 @@ document.getElementById('restartBtn').addEventListener('click', restartGame);
 document.getElementById('refreshQaBtn').addEventListener('click', loadQuestions);
 document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminQuestions);
 document.getElementById('adminLogoutBtn').addEventListener('click', function () {
+    localStorage.removeItem('quiz_role');
+    localStorage.removeItem('quiz_name');
     document.getElementById('nameField').value = "";
     document.getElementById('pinField').value = "";
     showScreen('gate');
@@ -85,6 +108,8 @@ function checkPin() {
     // Agar admin (welor / 1909) bo'lsa -> Admin paneli ochiladi
     if (nameVal.toLowerCase() === ADMIN_NAME && pinVal === ADMIN_PIN) {
         err.innerText = "";
+        localStorage.setItem('quiz_role', 'admin');
+        localStorage.setItem('quiz_name', ADMIN_NAME);
         showScreen('adminScreen');
         loadAdminQuestions();
         return;
@@ -94,6 +119,8 @@ function checkPin() {
     if (pinVal === SECRET_PIN) {
         err.innerText = "";
         playerName = nameVal;
+        localStorage.setItem('quiz_role', 'user');
+        localStorage.setItem('quiz_name', playerName);
         document.getElementById('menuGreeting').innerText = "Salom, " + playerName;
         document.getElementById('playerNameDisplay').innerText = playerName;
         document.getElementById('finishTitle').innerText = "Rahmat, " + playerName;
@@ -322,6 +349,9 @@ function restartGame() {
     showScreen('game');
     showQuestion();
 }
+
+// Sahifa ochilishi bilan sessiyani tekshirish
+restoreSession();
 
 // =========================
 // QOR PARCHALARI (110 ta, 6 qirrali)

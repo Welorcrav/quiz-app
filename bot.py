@@ -1,4 +1,5 @@
 import os
+import re
 import threading
 from flask import Flask, request, jsonify
 import telebot
@@ -9,10 +10,10 @@ ADMIN_ID = 8954570167
 bot = telebot.TeleBot(BOT_TOKEN)
 app = Flask(__name__)
 
-# Barcha savol-javoblar ro'yxati (saytda ko'rsatish uchun)
+# Barcha savol-javoblar ro'yxati
 qa_list = []
 
-# Adminga borgan xabar ID sini savolning tartib raqamiga bog'lash: { msg_id: qa_id }
+# Xabar ID -> savol ID bog'lanishi
 reply_map = {}
 
 
@@ -32,7 +33,6 @@ def home():
 def get_questions():
     if request.method == "OPTIONS":
         return add_cors(jsonify({"ok": True})), 200
-    # Eng oxirgi savollar tepada ko'rinishi uchun teskari tartibda qaytaramiz
     return add_cors(jsonify(qa_list[::-1])), 200
 
 
@@ -69,22 +69,32 @@ def handle_start(message):
     bot.reply_to(message, "Salom! Saytdan kelgan savollarga shu yerdan Reply qilib javob bersangiz, javobingiz saytda ko'rinadi.")
 
 
-@bot.message_handler(func=lambda m: m.chat.id == ADMIN_ID and m.reply_to_message is not None)
+@bot.message_handler(func=lambda m: int(m.chat.id) == ADMIN_ID and m.reply_to_message is not None)
 def handle_admin_reply(message):
-    replied_msg_id = message.reply_to_message.message_id
-    qa_id = reply_map.get(replied_msg_id)
+    replied_msg = message.reply_to_message
+    qa_id = reply_map.get(replied_msg.message_id)
+
+    # Agar reply_map da topilmasa, xabar matnidagi "#1" raqamidan topamiz
+    if qa_id is None and replied_msg.text:
+        match = re.search(r"#(\d+)", replied_msg.text)
+        if match:
+            qa_id = int(match.group(1))
 
     if qa_id is None:
-        bot.reply_to(message, "⚠️ Bu savol topilmadi.")
+        bot.reply_to(message, "⚠️ Bu savolning raqami topilmadi.")
         return
 
+    found = False
     for item in qa_list:
         if item["id"] == qa_id:
             item["answer"] = message.text.strip()
-            bot.reply_to(message, "✅ Javob saytga joylandi!")
-            return
+            found = True
+            break
 
-    bot.reply_to(message, "⚠️ Savol ro'yxatdan topilmadi.")
+    if found:
+        bot.reply_to(message, "✅ Javob saytga joylandi! (#" + str(qa_id) + ")")
+    else:
+        bot.reply_to(message, "⚠️ Server qayta ishga tushgani uchun #" + str(qa_id) + " savol ro'yxatdan o'chib ketgan.")
 
 
 def run_bot():

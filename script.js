@@ -538,7 +538,7 @@ function renderAdminUserQuestions(userName) {
 }
 
 // =========================
-// ODDIY FOYDALANUVCHI UCHUN REAL-TIME SAVOLLAR
+// ODDIY FOYDALANUVCHI UCHUN REAL-TIME SAVOLLAR (FAQAT O'ZINIKI)
 // =========================
 function listenToQuestions(mode) {
     if (qaUnsubscribe) {
@@ -552,39 +552,45 @@ function listenToQuestions(mode) {
         .onSnapshot(function (snapshot) {
             listEl.innerHTML = "";
 
-            if (snapshot.empty) {
-                listEl.innerHTML = '<p class="qa-empty">Hozircha savollar yo\'q.</p>';
-                return;
-            }
+            var hasMyQuestions = false;
 
             snapshot.forEach(function (doc) {
                 var item = doc.data();
 
-                var card = document.createElement('div');
-                card.className = "qa-card";
+                // Faqat joriy foydalanuvchining o'z savollarini ko'rsatamiz
+                if (item.name && playerName && item.name.toLowerCase() === playerName.toLowerCase()) {
+                    hasMyQuestions = true;
 
-                var nameEl = document.createElement('div');
-                nameEl.className = "qa-name";
-                nameEl.innerText = item.name;
-                card.appendChild(nameEl);
+                    var card = document.createElement('div');
+                    card.className = "qa-card";
 
-                var qEl = document.createElement('div');
-                qEl.className = "qa-q";
-                qEl.innerText = item.question;
-                card.appendChild(qEl);
+                    var nameEl = document.createElement('div');
+                    nameEl.className = "qa-name";
+                    nameEl.innerText = item.name;
+                    card.appendChild(nameEl);
 
-                var aEl = document.createElement('div');
-                if (item.answer && item.answer !== "") {
-                    aEl.className = "qa-a";
-                    aEl.innerText = "Javob: " + item.answer;
-                } else {
-                    aEl.className = "qa-pending";
-                    aEl.innerText = "Javob kutilmoqda...";
+                    var qEl = document.createElement('div');
+                    qEl.className = "qa-q";
+                    qEl.innerText = item.question;
+                    card.appendChild(qEl);
+
+                    var aEl = document.createElement('div');
+                    if (item.answer && item.answer !== "") {
+                        aEl.className = "qa-a";
+                        aEl.innerText = "Javob: " + item.answer;
+                    } else {
+                        aEl.className = "qa-pending";
+                        aEl.innerText = "Javob kutilmoqda...";
+                    }
+                    card.appendChild(aEl);
+
+                    listEl.appendChild(card);
                 }
-                card.appendChild(aEl);
-
-                listEl.appendChild(card);
             });
+
+            if (!hasMyQuestions) {
+                listEl.innerHTML = '<p class="qa-empty">Siz hali savol yubormagansiz.</p>';
+            }
         }, function () {
             listEl.innerHTML = '<p class="qa-empty">Yuklab bo\'lmadi (Firestore qoidalarini tekshiring).</p>';
         });

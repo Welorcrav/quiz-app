@@ -242,3 +242,83 @@ body {
     margin-top: 12px;
     margin-bottom: 16px;
 }
+
+/* Savol-javoblar ro'yxati */
+.qa-section {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e7e2da;
+    text-align: left;
+}
+
+.qa-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #78716c;
+    margin-bottom: 14px;
+}
+
+.qa-refresh-btn {
+    background: transparent;
+    border: 1px solid #d6c5c5;
+    color: #5c1010;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    cursor: pointer;
+}
+
+.qa-list {
+    max-height: 280px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.qa-card {
+    background: #ffffff;
+    border: 1px solid #e7e2da;
+    padding: 12px 14px;
+}
+
+.qa-name {
+    font-size: 11px;
+    font-weight: 500;
+    color: #5c1010;
+    margin-bottom: 4px;
+}
+
+.qa-q {
+    font-size: 13px;
+    color: #1c1917;
+    line-height: 1.45;
+    margin-bottom: 8px;
+}
+
+.qa-a {
+    font-size: 13px;
+    color: #185936;
+    background: #f4f7f5;
+    border-left: 2px solid #185936;
+    padding: 8px 10px;
+    line-height: 1.45;
+}
+
+.qa-pending {
+    font-size: 12px;
+    color: #78716c;
+    font-style: italic;
+}
+
+.qa-empty {
+    font-size: 13px;
+    color: #78716c;
+    text-align: center;
+    padding: 10px 0;
+}

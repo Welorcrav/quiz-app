@@ -321,3 +321,28 @@ body {
     text-align: center;
     padding: 10px 0;
 }
+
+/* Yuqori chap burchakdagi orqaga qaytish strelkasi */
+.back-arrow {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #d6c5c5;
+    background: transparent;
+    color: #5c1010;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.back-arrow:hover {
+    background: #5c1010;
+    color: #faf8f5;
+    border-color: #5c1010;
+}

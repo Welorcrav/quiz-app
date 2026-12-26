@@ -125,6 +125,22 @@ function restoreSession() {
 }
 
 // =========================
+// AKKAUNTDAN CHIQISH (ADMIN VA FOYDALANUVCHI)
+// =========================
+function logout() {
+    if (qaUnsubscribe) {
+        qaUnsubscribe();
+        qaUnsubscribe = null;
+    }
+    playerName = "";
+    localStorage.removeItem('quiz_role');
+    localStorage.removeItem('quiz_name');
+    document.getElementById('nameField').value = "";
+    document.getElementById('pinField').value = "";
+    showScreen('gate');
+}
+
+// =========================
 // HODISALARNI ULASH
 // =========================
 document.getElementById('loginBtn').addEventListener('click', checkPin);
@@ -134,6 +150,8 @@ document.getElementById('nextBtn').addEventListener('click', submitAnswer);
 document.getElementById('sendQuestionBtn').addEventListener('click', sendUserQuestion);
 document.getElementById('backFromGameBtn').addEventListener('click', goToMenu);
 document.getElementById('backFromAskBtn').addEventListener('click', goToMenu);
+document.getElementById('askBackArrow').addEventListener('click', goToMenu);
+document.getElementById('gameBackArrow').addEventListener('click', goToMenu);
 document.getElementById('goToAskFromFinishBtn').addEventListener('click', openAskScreen);
 document.getElementById('restartBtn').addEventListener('click', restartGame);
 document.getElementById('refreshQaBtn').addEventListener('click', function () {
@@ -142,17 +160,8 @@ document.getElementById('refreshQaBtn').addEventListener('click', function () {
 document.getElementById('adminRefreshBtn').addEventListener('click', function () {
     listenToQuestions('admin');
 });
-document.getElementById('adminLogoutBtn').addEventListener('click', function () {
-    if (qaUnsubscribe) {
-        qaUnsubscribe();
-        qaUnsubscribe = null;
-    }
-    localStorage.removeItem('quiz_role');
-    localStorage.removeItem('quiz_name');
-    document.getElementById('nameField').value = "";
-    document.getElementById('pinField').value = "";
-    showScreen('gate');
-});
+document.getElementById('adminLogoutBtn').addEventListener('click', logout);
+document.getElementById('userLogoutBtn').addEventListener('click', logout);
 
 document.getElementById('pinField').addEventListener('keypress', function (e) {
     if (e.key === "Enter") {

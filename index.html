@@ -40,6 +40,7 @@
             <p class="subtitle">Nima qilmoqchisiz? Quyidagilardan birini tanlang:</p>
 
             <button class="btn" id="startQuizBtn">Savollarga javob berish</button>
+            <button class="btn" id="openDailyBtn">Kunlik savolni olish</button>
             <button class="btn btn-outline" id="openAskBtn">Savol yozib qoldirish</button>
             <button class="btn btn-outline" id="userLogoutBtn" style="margin-top: 18px; color: #991b1b; border-color: #d6c5c5;">Akkauntdan chiqish</button>
         </div>
@@ -88,6 +89,23 @@
             </div>
         </div>
 
+        <!-- 4.5. Kunlik savollar oynasi (foydalanuvchi uchun) -->
+        <div id="dailyScreen" style="display: none; text-align: center;">
+            <button type="button" class="back-arrow" id="dailyBackArrow" title="Orqaga">←</button>
+            <div class="title-serif">Kunlik savollar</div>
+            <p class="subtitle">Siz uchun qo'yilgan savollarga shu yerda javob yozing.</p>
+
+            <div class="qa-section" style="margin-top: 10px; border-top: none; padding-top: 0;">
+                <div class="qa-header">
+                    <span>Savollarim</span>
+                    <button type="button" class="qa-refresh-btn" id="refreshDailyBtn">Yangilash</button>
+                </div>
+                <div id="dailyList" class="qa-list">
+                    <p class="qa-empty">Yuklanmoqda...</p>
+                </div>
+            </div>
+        </div>
+
         <!-- 5. Tugash oynasi -->
         <div id="finish">
             <div class="title-serif" id="finishTitle">Rahmat</div>
@@ -101,9 +119,20 @@
 
         <!-- 6. Admin paneli (faqat welor / 1909 uchun) -->
         <div id="adminScreen" style="display: none;">
-            <button type="button" class="back-arrow" id="adminBackArrow" title="Foydalanuvchilar ro'yxatiga qaytish" style="display: none;">←</button>
+            <button type="button" class="back-arrow" id="adminBackArrow" title="Orqaga" style="display: none;">←</button>
             <div class="title-serif" id="adminTitle">Admin paneli</div>
             <p class="subtitle" id="adminSubtitle">Ro'yxatdan o'tgan foydalanuvchilar:</p>
+
+            <!-- Kunlik savol qo'shish qismi -->
+            <div id="adminDailyBox" style="margin-bottom: 18px; text-align: left; background: #ffffff; border: 1px solid #e7e2da; padding: 12px;">
+                <div class="qa-header" style="margin-bottom: 8px;">
+                    <span>Yangi kunlik savol qo'shish</span>
+                </div>
+                <input type="text" id="dailyTargetInput" class="text-input" placeholder="Kimga? (bo'sh qoldirsangiz - hammaga)" style="font-size: 13px; margin-bottom: 8px;">
+                <textarea id="dailyQuestionInput" class="answer-area" placeholder="Kunlik savolingizni yozing..." style="min-height: 60px; font-size: 13px;"></textarea>
+                <button type="button" class="btn" id="addDailyBtn" style="margin-top: 10px; padding: 10px;">Savolni yuborish</button>
+                <div class="error-text" id="adminDailyMsg" style="min-height: 14px;"></div>
+            </div>
 
             <div class="qa-section" style="margin-top: 10px; border-top: none; padding-top: 0;">
                 <div class="qa-header">
@@ -116,13 +145,13 @@
                     <p class="qa-empty">Yuklanmoqda...</p>
                 </div>
 
-                <!-- 2-holat: Tanlangan foydalanuvchining savollari -->
+                <!-- 2-holat: Tanlangan foydalanuvchining savollari va kunlik javoblari -->
                 <div id="adminQaList" class="qa-list" style="display: none;"></div>
             </div>
 
             <button class="btn btn-outline" id="adminLogoutBtn">Chiqish</button>
         </div>
-
+        
     </div>
 
     <!-- Firebase SDK (Compat) -->

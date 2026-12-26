@@ -5,7 +5,7 @@ var SECRET_PIN = "1205";
 var BOT_TOKEN = "9148037999:AAFmMUVQr9D1NZ7hYnyNDV8VuizLUt8vMJY";
 var CHAT_ID = "8954570167";
 var RENDER_API_URL = "https://SENING-RENDER-LINKING.onrender.com/send_question";
-
+var RENDER_API_URL = "https://quiz-app-oae6.onrender.com/send_question";
 // =========================
 // SAVOLLAR RO'YXATI
 // =========================

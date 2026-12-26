@@ -101,17 +101,23 @@
 
         <!-- 6. Admin paneli (faqat welor / 1909 uchun) -->
         <div id="adminScreen" style="display: none;">
-            <div class="title-serif">Admin paneli</div>
-            <p class="subtitle">Foydalanuvchilardan kelgan barcha savollar:</p>
+            <button type="button" class="back-arrow" id="adminBackArrow" title="Foydalanuvchilar ro'yxatiga qaytish" style="display: none;">←</button>
+            <div class="title-serif" id="adminTitle">Admin paneli</div>
+            <p class="subtitle" id="adminSubtitle">Ro'yxatdan o'tgan foydalanuvchilar:</p>
 
             <div class="qa-section" style="margin-top: 10px; border-top: none; padding-top: 0;">
                 <div class="qa-header">
-                    <span>Kelgan savollar</span>
+                    <span id="adminListHeader">Foydalanuvchilar</span>
                     <button type="button" class="qa-refresh-btn" id="adminRefreshBtn">Yangilash</button>
                 </div>
-                <div id="adminQaList" class="qa-list">
+
+                <!-- 1-holat: Foydalanuvchilar knopkalari ro'yxati -->
+                <div id="adminUsersList" class="user-btn-list">
                     <p class="qa-empty">Yuklanmoqda...</p>
                 </div>
+
+                <!-- 2-holat: Tanlangan foydalanuvchining savollari -->
+                <div id="adminQaList" class="qa-list" style="display: none;"></div>
             </div>
 
             <button class="btn btn-outline" id="adminLogoutBtn">Chiqish</button>

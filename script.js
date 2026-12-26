@@ -25,7 +25,7 @@ firebase.initializeApp(firebaseConfig);
 var db = firebase.firestore();
 
 // =========================
-// ESKI 11 TA SAVOL-JAVOB (BIR MARTA FIRESTORE'GA KO'CHIRISH UCHUN)
+// ESKI 11 TA SAVOL-JAVOB
 // =========================
 var legacyQuestions = [
     { id: 1, name: "Jahongir", question: "salom", answer: "salom" },
@@ -60,6 +60,9 @@ var questions = [
 var currentIndex = 0;
 var playerName = "";
 var qaUnsubscribe = null;
+var allUsersCache = [];
+var allQuestionsCache = [];
+var selectedAdminUser = null;
 
 // =========================
 // EKRANLARNI ALMASHISH FUNKSIYASI
@@ -98,9 +101,18 @@ function seedLegacyQuestions() {
 
     batch.commit().then(function () {
         localStorage.setItem('legacy_migrated_v1', 'true');
-    }).catch(function () {
-        // Keyingi ochilishda yana urinib ko'radi
-    });
+    }).catch(function () {});
+}
+
+// =========================
+// FOYDALANUVCHINI RO'YXATGA SAQLASH
+// =========================
+function saveUserToFirestore(nameVal) {
+    var safeId = nameVal.toLowerCase().replace(/[^a-z0-9_]/g, "_");
+    db.collection('users').doc(safeId).set({
+        name: nameVal,
+        lastLogin: Date.now()
+    }, { merge: true });
 }
 
 // =========================
@@ -112,7 +124,7 @@ function restoreSession() {
 
     if (role === "admin") {
         showScreen('adminScreen');
-        listenToQuestions('admin');
+        openAdminUsersView();
     } else if (role === "user" && savedName) {
         playerName = savedName;
         document.getElementById('menuGreeting').innerText = "Salom, " + playerName;
@@ -125,7 +137,7 @@ function restoreSession() {
 }
 
 // =========================
-// AKKAUNTDAN CHIQISH (ADMIN VA FOYDALANUVCHI)
+// AKKAUNTDAN CHIQISH
 // =========================
 function logout() {
     if (qaUnsubscribe) {
@@ -133,6 +145,7 @@ function logout() {
         qaUnsubscribe = null;
     }
     playerName = "";
+    selectedAdminUser = null;
     localStorage.removeItem('quiz_role');
     localStorage.removeItem('quiz_name');
     document.getElementById('nameField').value = "";
@@ -152,13 +165,14 @@ document.getElementById('backFromGameBtn').addEventListener('click', goToMenu);
 document.getElementById('backFromAskBtn').addEventListener('click', goToMenu);
 document.getElementById('askBackArrow').addEventListener('click', goToMenu);
 document.getElementById('gameBackArrow').addEventListener('click', goToMenu);
+document.getElementById('adminBackArrow').addEventListener('click', openAdminUsersView);
 document.getElementById('goToAskFromFinishBtn').addEventListener('click', openAskScreen);
 document.getElementById('restartBtn').addEventListener('click', restartGame);
 document.getElementById('refreshQaBtn').addEventListener('click', function () {
     listenToQuestions('user');
 });
 document.getElementById('adminRefreshBtn').addEventListener('click', function () {
-    listenToQuestions('admin');
+    loadAdminData();
 });
 document.getElementById('adminLogoutBtn').addEventListener('click', logout);
 document.getElementById('userLogoutBtn').addEventListener('click', logout);
@@ -187,7 +201,7 @@ function checkPin() {
         localStorage.setItem('quiz_role', 'admin');
         localStorage.setItem('quiz_name', ADMIN_NAME);
         showScreen('adminScreen');
-        listenToQuestions('admin');
+        openAdminUsersView();
         return;
     }
 
@@ -196,6 +210,7 @@ function checkPin() {
         playerName = nameVal;
         localStorage.setItem('quiz_role', 'user');
         localStorage.setItem('quiz_name', playerName);
+        saveUserToFirestore(playerName);
         document.getElementById('menuGreeting').innerText = "Salom, " + playerName;
         document.getElementById('playerNameDisplay').innerText = playerName;
         document.getElementById('finishTitle').innerText = "Rahmat, " + playerName;
@@ -320,18 +335,217 @@ function sendUserQuestion() {
 }
 
 // =========================
-// REAL-TIME SAVOL-JAVOBLARNI TINGLASH
+// ADMIN PANEL: FOYDALANUVCHILAR KNOPKALARI VA SAVOLLAR
+// =========================
+function openAdminUsersView() {
+    selectedAdminUser = null;
+    document.getElementById('adminBackArrow').style.display = "none";
+    document.getElementById('adminTitle').innerText = "Admin paneli";
+    document.getElementById('adminSubtitle').innerText = "Ro'yxatdan o'tgan foydalanuvchilar:";
+    document.getElementById('adminListHeader').innerText = "Foydalanuvchilar";
+    document.getElementById('adminUsersList').style.display = "flex";
+    document.getElementById('adminQaList').style.display = "none";
+
+    loadAdminData();
+}
+
+function loadAdminData() {
+    if (qaUnsubscribe) {
+        qaUnsubscribe();
+        qaUnsubscribe = null;
+    }
+
+    // 1. Ro'yxatdan o'tgan foydalanuvchilarni olish
+    db.collection('users').get().then(function (userSnap) {
+        allUsersCache = [];
+        userSnap.forEach(function (doc) {
+            var u = doc.data();
+            if (u.name) {
+                allUsersCache.push(u.name);
+            }
+        });
+
+        // 2. Savollarni real-time tinglash
+        qaUnsubscribe = db.collection('qa_messages')
+            .orderBy('createdAt', 'desc')
+            .onSnapshot(function (snapshot) {
+                allQuestionsCache = [];
+                snapshot.forEach(function (doc) {
+                    var item = doc.data();
+                    item._docId = doc.id;
+                    allQuestionsCache.push(item);
+
+                    // Eski savol yozgan odamlarni ham ro'yxatga qo'shamiz
+                    var found = false;
+                    for (var i = 0; i < allUsersCache.length; i++) {
+                        if (allUsersCache[i].toLowerCase() === item.name.toLowerCase()) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        allUsersCache.push(item.name);
+                    }
+                });
+
+                if (selectedAdminUser === null) {
+                    renderAdminUsersButtons();
+                } else {
+                    renderAdminUserQuestions(selectedAdminUser);
+                }
+            });
+    }).catch(function () {
+        document.getElementById('adminUsersList').innerHTML = '<p class="qa-empty">Yuklab bo\'lmadi (Firestore qoidalarini tekshiring).</p>';
+    });
+}
+
+function renderAdminUsersButtons() {
+    var container = document.getElementById('adminUsersList');
+    container.innerHTML = "";
+
+    if (allUsersCache.length === 0) {
+        container.innerHTML = '<p class="qa-empty">Hozircha ro\'yxatdan o\'tganlar yo\'q.</p>';
+        return;
+    }
+
+    for (var i = 0; i < allUsersCache.length; i++) {
+        var uName = allUsersCache[i];
+
+        // Shu foydalanuvchining savollar sonini sanash
+        var count = 0;
+        for (var j = 0; j < allQuestionsCache.length; j++) {
+            if (allQuestionsCache[j].name.toLowerCase() === uName.toLowerCase()) {
+                count = count + 1;
+            }
+        }
+
+        var btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = "user-filter-btn";
+
+        var nameSpan = document.createElement('span');
+        nameSpan.innerText = uName;
+        btn.appendChild(nameSpan);
+
+        var countSpan = document.createElement('span');
+        countSpan.className = "user-filter-count";
+        countSpan.innerText = count + " ta savol";
+        btn.appendChild(countSpan);
+
+        btn.addEventListener('click', (function (chosenName) {
+            return function () {
+                selectedAdminUser = chosenName;
+                document.getElementById('adminBackArrow').style.display = "flex";
+                document.getElementById('adminTitle').innerText = chosenName;
+                document.getElementById('adminSubtitle').innerText = "Ushbu foydalanuvchi bergan savollar:";
+                document.getElementById('adminListHeader').innerText = "Savollar";
+                document.getElementById('adminUsersList').style.display = "none";
+                document.getElementById('adminQaList').style.display = "flex";
+                renderAdminUserQuestions(chosenName);
+            };
+        })(uName));
+
+        container.appendChild(btn);
+    }
+}
+
+function renderAdminUserQuestions(userName) {
+    var listEl = document.getElementById('adminQaList');
+    listEl.innerHTML = "";
+
+    var filtered = [];
+    for (var i = 0; i < allQuestionsCache.length; i++) {
+        if (allQuestionsCache[i].name.toLowerCase() === userName.toLowerCase()) {
+            filtered.push(allQuestionsCache[i]);
+        }
+    }
+
+    if (filtered.length === 0) {
+        listEl.innerHTML = '<p class="qa-empty">Bu foydalanuvchi hali savol bermagan.</p>';
+        return;
+    }
+
+    for (var k = 0; k < filtered.length; k++) {
+        var item = filtered[k];
+        var docId = item._docId;
+
+        var card = document.createElement('div');
+        card.className = "qa-card";
+
+        var numLabel = "#" + (filtered.length - k);
+        if (item.orderNum) {
+            numLabel = "#" + item.orderNum;
+        }
+
+        var nameEl = document.createElement('div');
+        nameEl.className = "qa-name";
+        nameEl.innerText = numLabel + " — " + item.name;
+        card.appendChild(nameEl);
+
+        var qEl = document.createElement('div');
+        qEl.className = "qa-q";
+        qEl.innerText = item.question;
+        card.appendChild(qEl);
+
+        var replyInput = document.createElement('textarea');
+        replyInput.className = "answer-area";
+        replyInput.style.minHeight = "56px";
+        replyInput.style.marginTop = "6px";
+        replyInput.style.fontSize = "13px";
+        replyInput.placeholder = "Javobingizni yozing...";
+        if (item.answer && item.answer !== "") {
+            replyInput.value = item.answer;
+        }
+        card.appendChild(replyInput);
+
+        var btnRow = document.createElement('div');
+        btnRow.style.display = "flex";
+        btnRow.style.gap = "8px";
+        btnRow.style.marginTop = "8px";
+
+        var saveBtn = document.createElement('button');
+        saveBtn.type = "button";
+        saveBtn.className = "qa-refresh-btn";
+        saveBtn.innerText = "Saqlash";
+        saveBtn.addEventListener('click', (function (id, inputEl) {
+            return function () {
+                var newAns = inputEl.value.trim();
+                db.collection('qa_messages').doc(id).update({
+                    answer: newAns
+                });
+            };
+        })(docId, replyInput));
+        btnRow.appendChild(saveBtn);
+
+        var delBtn = document.createElement('button');
+        delBtn.type = "button";
+        delBtn.className = "qa-refresh-btn";
+        delBtn.style.color = "#991b1b";
+        delBtn.style.borderColor = "#fca5a5";
+        delBtn.innerText = "O'chirish";
+        delBtn.addEventListener('click', (function (id) {
+            return function () {
+                if (confirm("Bu savolni o'chirmoqchimisiz?")) {
+                    db.collection('qa_messages').doc(id).delete();
+                }
+            };
+        })(docId));
+        btnRow.appendChild(delBtn);
+
+        card.appendChild(btnRow);
+        listEl.appendChild(card);
+    }
+}
+
+// =========================
+// ODDIY FOYDALANUVCHI UCHUN REAL-TIME SAVOLLAR
 // =========================
 function listenToQuestions(mode) {
     if (qaUnsubscribe) {
         qaUnsubscribe();
     }
 
-    var listId = "qaList";
-    if (mode === "admin") {
-        listId = "adminQaList";
-    }
-    var listEl = document.getElementById(listId);
+    var listEl = document.getElementById('qaList');
 
     qaUnsubscribe = db.collection('qa_messages')
         .orderBy('createdAt', 'desc')
@@ -345,7 +559,6 @@ function listenToQuestions(mode) {
 
             snapshot.forEach(function (doc) {
                 var item = doc.data();
-                var docId = doc.id;
 
                 var card = document.createElement('div');
                 card.className = "qa-card";
@@ -360,64 +573,15 @@ function listenToQuestions(mode) {
                 qEl.innerText = item.question;
                 card.appendChild(qEl);
 
-                if (mode === "admin") {
-                    var replyInput = document.createElement('textarea');
-                    replyInput.className = "answer-area";
-                    replyInput.style.minHeight = "56px";
-                    replyInput.style.marginTop = "6px";
-                    replyInput.style.fontSize = "13px";
-                    replyInput.placeholder = "Javobingizni yozing...";
-                    if (item.answer && item.answer !== "") {
-                        replyInput.value = item.answer;
-                    }
-                    card.appendChild(replyInput);
-
-                    var btnRow = document.createElement('div');
-                    btnRow.style.display = "flex";
-                    btnRow.style.gap = "8px";
-                    btnRow.style.marginTop = "8px";
-
-                    var saveBtn = document.createElement('button');
-                    saveBtn.type = "button";
-                    saveBtn.className = "qa-refresh-btn";
-                    saveBtn.innerText = "Saqlash";
-                    saveBtn.addEventListener('click', (function (id, inputEl) {
-                        return function () {
-                            var newAns = inputEl.value.trim();
-                            db.collection('qa_messages').doc(id).update({
-                                answer: newAns
-                            });
-                        };
-                    })(docId, replyInput));
-                    btnRow.appendChild(saveBtn);
-
-                    var delBtn = document.createElement('button');
-                    delBtn.type = "button";
-                    delBtn.className = "qa-refresh-btn";
-                    delBtn.style.color = "#991b1b";
-                    delBtn.style.borderColor = "#fca5a5";
-                    delBtn.innerText = "O'chirish";
-                    delBtn.addEventListener('click', (function (id) {
-                        return function () {
-                            if (confirm("Bu savolni o'chirmoqchimisiz?")) {
-                                db.collection('qa_messages').doc(id).delete();
-                            }
-                        };
-                    })(docId));
-                    btnRow.appendChild(delBtn);
-
-                    card.appendChild(btnRow);
+                var aEl = document.createElement('div');
+                if (item.answer && item.answer !== "") {
+                    aEl.className = "qa-a";
+                    aEl.innerText = "Javob: " + item.answer;
                 } else {
-                    var aEl = document.createElement('div');
-                    if (item.answer && item.answer !== "") {
-                        aEl.className = "qa-a";
-                        aEl.innerText = "Javob: " + item.answer;
-                    } else {
-                        aEl.className = "qa-pending";
-                        aEl.innerText = "Javob kutilmoqda...";
-                    }
-                    card.appendChild(aEl);
+                    aEl.className = "qa-pending";
+                    aEl.innerText = "Javob kutilmoqda...";
                 }
+                card.appendChild(aEl);
 
                 listEl.appendChild(card);
             });

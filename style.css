@@ -322,27 +322,62 @@ body {
     padding: 10px 0;
 }
 
-/* Yuqori chap burchakdagi orqaga qaytish strelkasi */
+/* Yuqori chap burchakdagi orqaga qaytish strelkasi (ramkasiz) */
 .back-arrow {
     position: absolute;
     top: 16px;
     left: 16px;
     width: 34px;
     height: 34px;
-    border: 1px solid #d6c5c5;
+    border: none;
     background: transparent;
     color: #5c1010;
-    font-size: 18px;
+    font-size: 22px;
     line-height: 1;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
+    transition: opacity 0.2s;
 }
 
 .back-arrow:hover {
-    background: #5c1010;
-    color: #faf8f5;
+    opacity: 0.6;
+}
+
+/* Admin paneli: foydalanuvchi knopkalari */
+.user-btn-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.user-filter-btn {
+    width: 100%;
+    text-align: left;
+    background: #ffffff;
+    border: 1px solid #d6c5c5;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #1c1917;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.user-filter-btn:hover {
     border-color: #5c1010;
+    background: #faf5f5;
+}
+
+.user-filter-count {
+    font-size: 12px;
+    color: #5c1010;
+    background: #f4ecec;
+    padding: 3px 8px;
 }

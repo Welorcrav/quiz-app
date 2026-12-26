@@ -7,11 +7,42 @@ var ADMIN_PIN = "1909";
 
 var BOT_TOKEN = "9148037999:AAFmMUVQr9D1NZ7hYnyNDV8VuizLUt8vMJY";
 var CHAT_ID = "8954570167";
-var RENDER_API_URL = "https://quiz-app-oae6.onrender.com/send_question";
-var QUESTIONS_API_URL = "https://quiz-app-oae6.onrender.com/questions";
 
 // =========================
-// SAVOLLAR RO'YXATI
+// FIREBASE SOZLAMALARI
+// =========================
+var firebaseConfig = {
+    apiKey: "AIzaSyAiknGH9L37kAv0-UpnvRacP-3nLqz5OrE",
+    authDomain: "mysterious-questions.firebaseapp.com",
+    projectId: "mysterious-questions",
+    storageBucket: "mysterious-questions.firebasestorage.app",
+    messagingSenderId: "871425341863",
+    appId: "1:871425341863:web:247fd70eb16843c0751e82",
+    measurementId: "G-5X3YY6YV8B"
+};
+
+firebase.initializeApp(firebaseConfig);
+var db = firebase.firestore();
+
+// =========================
+// ESKI 11 TA SAVOL-JAVOB (BIR MARTA FIRESTORE'GA KO'CHIRISH UCHUN)
+// =========================
+var legacyQuestions = [
+    { id: 1, name: "Jahongir", question: "salom", answer: "salom" },
+    { id: 2, name: "Ozoda", question: "Asosan xayotdan xafamisz yoki mamnun ?", answer: "mamnunman chunki sog'lomman va ota onam hayotlar" },
+    { id: 3, name: "Ozoda", question: "Nechta qiz bilan gaplashgansiz", answer: "0" },
+    { id: 4, name: "Ozoda", question: "Hech oylab korganmisiz nima uchun insonlar xiyonat qiladi ? ( Nima uchun bu savolni beryotkanimi sababini bilmeman😂)", answer: "ha o'ylab korganman lekin javobini topolmaganman 😅" },
+    { id: 5, name: "Ozoda", question: "Ismez nma edi ozi", answer: "Jahongir 😄" },
+    { id: 6, name: "Ozoda", question: "Nechta sertifikatiz bor xalqaro yoki milliy", answer: "Ingiliz tilidan kirib chiqdim endi IELTS  boshleman" },
+    { id: 7, name: "Ozoda", question: "Qiziqshlariz nima", answer: "1)  Futbol\n2) Drawing\n3) Video o'yinlar oynash ayniqsa horror" },
+    { id: 8, name: "Ozoda", question: "Qora choy yoki kok choy😂", answer: "ko'k choy chunki qora choy achchiqroq boladida😅" },
+    { id: 9, name: "Ozoda", question: "Kechki ovqatga taklif qsam rozimisz yoki oziz taklif qilasmi", answer: "o'zim taklif qilardim siz taklif qilsez ham qarshiligim yo;q" },
+    { id: 10, name: "Ozoda", question: "Qayerlik ediz", answer: "Jizzax Sharof Rashidov tumani Xayrabod mahallasi Bulung'ur ko'chasi 5-uy" },
+    { id: 11, name: "Ozoda", question: "Real or barsa?", answer: "Barca lekin (Realni yomon koraman deganimas)" }
+];
+
+// =========================
+// QUIZ SAVOLLARI RO'YXATI
 // =========================
 var questions = [
     { type: "O'zingiz haqingizda", text: "O'zingizga ham yoqmaydigan, lekin baribir qilaveradigan bitta odatingiz?" },
@@ -28,6 +59,7 @@ var questions = [
 
 var currentIndex = 0;
 var playerName = "";
+var qaUnsubscribe = null;
 
 // =========================
 // EKRANLARNI ALMASHISH FUNKSIYASI
@@ -44,6 +76,34 @@ function showScreen(screenId) {
 }
 
 // =========================
+// ESKI 11 TA SAVOLNI FIRESTORE'GA KO'CHIRISH
+// =========================
+function seedLegacyQuestions() {
+    if (localStorage.getItem('legacy_migrated_v1') === 'true') {
+        return;
+    }
+
+    var batch = db.batch();
+    for (var i = 0; i < legacyQuestions.length; i++) {
+        var item = legacyQuestions[i];
+        var docRef = db.collection('qa_messages').doc('legacy_' + item.id);
+        batch.set(docRef, {
+            orderNum: item.id,
+            name: item.name,
+            question: item.question,
+            answer: item.answer,
+            createdAt: 1700000000000 + (item.id * 1000)
+        }, { merge: true });
+    }
+
+    batch.commit().then(function () {
+        localStorage.setItem('legacy_migrated_v1', 'true');
+    }).catch(function () {
+        // Keyingi ochilishda yana urinib ko'radi
+    });
+}
+
+// =========================
 // SAHIFA OCHILGANDA LOGINNI TIKLASH
 // =========================
 function restoreSession() {
@@ -52,7 +112,7 @@ function restoreSession() {
 
     if (role === "admin") {
         showScreen('adminScreen');
-        loadAdminQuestions();
+        listenToQuestions('admin');
     } else if (role === "user" && savedName) {
         playerName = savedName;
         document.getElementById('menuGreeting').innerText = "Salom, " + playerName;
@@ -76,9 +136,17 @@ document.getElementById('backFromGameBtn').addEventListener('click', goToMenu);
 document.getElementById('backFromAskBtn').addEventListener('click', goToMenu);
 document.getElementById('goToAskFromFinishBtn').addEventListener('click', openAskScreen);
 document.getElementById('restartBtn').addEventListener('click', restartGame);
-document.getElementById('refreshQaBtn').addEventListener('click', loadQuestions);
-document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminQuestions);
+document.getElementById('refreshQaBtn').addEventListener('click', function () {
+    listenToQuestions('user');
+});
+document.getElementById('adminRefreshBtn').addEventListener('click', function () {
+    listenToQuestions('admin');
+});
 document.getElementById('adminLogoutBtn').addEventListener('click', function () {
+    if (qaUnsubscribe) {
+        qaUnsubscribe();
+        qaUnsubscribe = null;
+    }
     localStorage.removeItem('quiz_role');
     localStorage.removeItem('quiz_name');
     document.getElementById('nameField').value = "";
@@ -105,17 +173,15 @@ function checkPin() {
         return;
     }
 
-    // Agar admin (welor / 1909) bo'lsa -> Admin paneli ochiladi
     if (nameVal.toLowerCase() === ADMIN_NAME && pinVal === ADMIN_PIN) {
         err.innerText = "";
         localStorage.setItem('quiz_role', 'admin');
         localStorage.setItem('quiz_name', ADMIN_NAME);
         showScreen('adminScreen');
-        loadAdminQuestions();
+        listenToQuestions('admin');
         return;
     }
 
-    // Oddiy foydalanuvchi (1205)
     if (pinVal === SECRET_PIN) {
         err.innerText = "";
         playerName = nameVal;
@@ -146,11 +212,11 @@ function openAskScreen() {
     document.getElementById('userQuestionInput').value = "";
     document.getElementById('userQuestionMsg').innerText = "";
     showScreen('askScreen');
-    loadQuestions();
+    listenToQuestions('user');
 }
 
 // =========================
-// SAVOL-JAVOB MANTIQI
+// QUIZ SAVOLLARI MANTIQI
 // =========================
 function showQuestion() {
     var q = questions[currentIndex];
@@ -210,6 +276,9 @@ function submitAnswer() {
     }
 }
 
+// =========================
+// SAVOL YUBORISH (FIRESTORE + TELEGRAM)
+// =========================
 function sendUserQuestion() {
     var qText = document.getElementById('userQuestionInput').value.trim();
     var statusEl = document.getElementById('userQuestionMsg');
@@ -223,48 +292,52 @@ function sendUserQuestion() {
     statusEl.style.color = "#78716c";
     statusEl.innerText = "Yuborilmoqda...";
 
-    fetch(RENDER_API_URL, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            name: playerName,
-            question: qText
-        })
-    }).then(function (res) {
-        if (res.ok) {
-            document.getElementById('userQuestionInput').value = "";
-            statusEl.style.color = "#185936";
-            statusEl.innerText = "Savolingiz yuborildi! Javob shu yerda chiqadi.";
-            loadQuestions();
-        } else {
-            statusEl.style.color = "#991b1b";
-            statusEl.innerText = "Yuborishda xatolik bo'ldi.";
-        }
+    db.collection('qa_messages').add({
+        name: playerName,
+        question: qText,
+        answer: "",
+        createdAt: Date.now()
+    }).then(function () {
+        document.getElementById('userQuestionInput').value = "";
+        statusEl.style.color = "#185936";
+        statusEl.innerText = "Savolingiz yuborildi! Javob shu yerda chiqadi.";
+
+        var tgMsg = "❓ Yangi savol (Firebase)\n👤 Ism: " + playerName + "\n\n💬 " + qText;
+        sendToTelegram(tgMsg);
     }).catch(function () {
         statusEl.style.color = "#991b1b";
-        statusEl.innerText = "Server bilan bog'lanib bo'lmadi.";
+        statusEl.innerText = "Yuborishda xatolik bo'ldi.";
     });
 }
 
 // =========================
-// SAYTDAGI SAVOL-JAVOBLAR (FOYDALANUVCHI)
+// REAL-TIME SAVOL-JAVOBLARNI TINGLASH
 // =========================
-function loadQuestions() {
-    var listEl = document.getElementById('qaList');
-    fetch(QUESTIONS_API_URL)
-        .then(function (res) {
-            return res.json();
-        })
-        .then(function (items) {
+function listenToQuestions(mode) {
+    if (qaUnsubscribe) {
+        qaUnsubscribe();
+    }
+
+    var listId = "qaList";
+    if (mode === "admin") {
+        listId = "adminQaList";
+    }
+    var listEl = document.getElementById(listId);
+
+    qaUnsubscribe = db.collection('qa_messages')
+        .orderBy('createdAt', 'desc')
+        .onSnapshot(function (snapshot) {
             listEl.innerHTML = "";
-            if (!items || items.length === 0) {
+
+            if (snapshot.empty) {
                 listEl.innerHTML = '<p class="qa-empty">Hozircha savollar yo\'q.</p>';
                 return;
             }
-            for (var i = 0; i < items.length; i++) {
-                var item = items[i];
+
+            snapshot.forEach(function (doc) {
+                var item = doc.data();
+                var docId = doc.id;
+
                 var card = document.createElement('div');
                 card.className = "qa-card";
 
@@ -278,69 +351,69 @@ function loadQuestions() {
                 qEl.innerText = item.question;
                 card.appendChild(qEl);
 
-                var aEl = document.createElement('div');
-                if (item.answer && item.answer !== "") {
-                    aEl.className = "qa-a";
-                    aEl.innerText = "Javob: " + item.answer;
+                if (mode === "admin") {
+                    var replyInput = document.createElement('textarea');
+                    replyInput.className = "answer-area";
+                    replyInput.style.minHeight = "56px";
+                    replyInput.style.marginTop = "6px";
+                    replyInput.style.fontSize = "13px";
+                    replyInput.placeholder = "Javobingizni yozing...";
+                    if (item.answer && item.answer !== "") {
+                        replyInput.value = item.answer;
+                    }
+                    card.appendChild(replyInput);
+
+                    var btnRow = document.createElement('div');
+                    btnRow.style.display = "flex";
+                    btnRow.style.gap = "8px";
+                    btnRow.style.marginTop = "8px";
+
+                    var saveBtn = document.createElement('button');
+                    saveBtn.type = "button";
+                    saveBtn.className = "qa-refresh-btn";
+                    saveBtn.innerText = "Saqlash";
+                    saveBtn.addEventListener('click', (function (id, inputEl) {
+                        return function () {
+                            var newAns = inputEl.value.trim();
+                            db.collection('qa_messages').doc(id).update({
+                                answer: newAns
+                            });
+                        };
+                    })(docId, replyInput));
+                    btnRow.appendChild(saveBtn);
+
+                    var delBtn = document.createElement('button');
+                    delBtn.type = "button";
+                    delBtn.className = "qa-refresh-btn";
+                    delBtn.style.color = "#991b1b";
+                    delBtn.style.borderColor = "#fca5a5";
+                    delBtn.innerText = "O'chirish";
+                    delBtn.addEventListener('click', (function (id) {
+                        return function () {
+                            if (confirm("Bu savolni o'chirmoqchimisiz?")) {
+                                db.collection('qa_messages').doc(id).delete();
+                            }
+                        };
+                    })(docId));
+                    btnRow.appendChild(delBtn);
+
+                    card.appendChild(btnRow);
                 } else {
-                    aEl.className = "qa-pending";
-                    aEl.innerText = "Javob kutilmoqda...";
+                    var aEl = document.createElement('div');
+                    if (item.answer && item.answer !== "") {
+                        aEl.className = "qa-a";
+                        aEl.innerText = "Javob: " + item.answer;
+                    } else {
+                        aEl.className = "qa-pending";
+                        aEl.innerText = "Javob kutilmoqda...";
+                    }
+                    card.appendChild(aEl);
                 }
-                card.appendChild(aEl);
 
                 listEl.appendChild(card);
-            }
-        })
-        .catch(function () {
-            listEl.innerHTML = '<p class="qa-empty">Yuklab bo\'lmadi.</p>';
-        });
-}
-
-// =========================
-// ADMIN PANELI SAVOL-JAVOBLAR (WELOR / 1909)
-// =========================
-function loadAdminQuestions() {
-    var listEl = document.getElementById('adminQaList');
-    fetch(QUESTIONS_API_URL)
-        .then(function (res) {
-            return res.json();
-        })
-        .then(function (items) {
-            listEl.innerHTML = "";
-            if (!items || items.length === 0) {
-                listEl.innerHTML = '<p class="qa-empty">Hozircha savollar yo\'q.</p>';
-                return;
-            }
-            for (var i = 0; i < items.length; i++) {
-                var item = items[i];
-                var card = document.createElement('div');
-                card.className = "qa-card";
-
-                var nameEl = document.createElement('div');
-                nameEl.className = "qa-name";
-                nameEl.innerText = "#" + item.id + " — " + item.name;
-                card.appendChild(nameEl);
-
-                var qEl = document.createElement('div');
-                qEl.className = "qa-q";
-                qEl.innerText = item.question;
-                card.appendChild(qEl);
-
-                var aEl = document.createElement('div');
-                if (item.answer && item.answer !== "") {
-                    aEl.className = "qa-a";
-                    aEl.innerText = "Javob: " + item.answer;
-                } else {
-                    aEl.className = "qa-pending";
-                    aEl.innerText = "Javob berilmagan (Telegram'da Reply qiling)";
-                }
-                card.appendChild(aEl);
-
-                listEl.appendChild(card);
-            }
-        })
-        .catch(function () {
-            listEl.innerHTML = '<p class="qa-empty">Yuklab bo\'lmadi.</p>';
+            });
+        }, function () {
+            listEl.innerHTML = '<p class="qa-empty">Yuklab bo\'lmadi (Firestore qoidalarini tekshiring).</p>';
         });
 }
 
@@ -350,7 +423,8 @@ function restartGame() {
     showQuestion();
 }
 
-// Sahifa ochilishi bilan sessiyani tekshirish
+// Sahifa ochilganda ishga tushirish
+seedLegacyQuestions();
 restoreSession();
 
 // =========================

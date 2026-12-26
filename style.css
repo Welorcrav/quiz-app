@@ -212,14 +212,6 @@ body {
     text-align: center;
 }
 
-.ask-note {
-    font-size: 12px;
-    color: #78716c;
-    line-height: 1.5;
-    margin-top: 10px;
-    text-align: left;
-}
-
 .ask-textarea {
     min-height: 110px;
 }
@@ -241,6 +233,12 @@ body {
     font-weight: 300;
     margin-top: 12px;
     margin-bottom: 16px;
+}
+
+/* 6. Admin ekrani */
+#adminScreen {
+    display: none;
+    text-align: center;
 }
 
 /* Savol-javoblar ro'yxati */
@@ -274,7 +272,7 @@ body {
 }
 
 .qa-list {
-    max-height: 280px;
+    max-height: 320px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -308,6 +306,7 @@ body {
     border-left: 2px solid #185936;
     padding: 8px 10px;
     line-height: 1.45;
+    white-space: pre-line;
 }
 
 .qa-pending {

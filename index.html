@@ -63,19 +63,26 @@
             <button class="btn btn-outline" id="backFromGameBtn">Orqaga</button>
         </div>
 
-        <!-- 4. Alohida savol yuborish oynasi -->
+        <!-- 4. Savol yuborish va javoblarni ko'rish oynasi -->
         <div id="askScreen">
             <div class="title-serif">Savol qoldirish</div>
-            <p class="subtitle">Menga biron savolingiz bo'lsa, bemalol yozib yuboring.</p>
+            <p class="subtitle">Savolingizni yozing — javobim shu yerning o'zida chiqadi.</p>
 
             <textarea id="userQuestionInput" class="answer-area ask-textarea" placeholder="Savolingizni shu yerga yozing..."></textarea>
-            <p class="ask-note">
-                Javobim Telegram'ingizga borishi uchun botga bir marta <b>/start</b> bosib, ismingizni yozib qo'ying.
-            </p>
             <div class="error-text" id="userQuestionMsg"></div>
 
             <button class="btn ask-btn" id="sendQuestionBtn">Savolni yuborish</button>
             <button class="btn btn-outline" id="backFromAskBtn">Orqaga</button>
+
+            <div class="qa-section">
+                <div class="qa-header">
+                    <span>Savol-javoblar</span>
+                    <button type="button" class="qa-refresh-btn" id="refreshQaBtn">Yangilash</button>
+                </div>
+                <div id="qaList" class="qa-list">
+                    <p class="qa-empty">Yuklanmoqda...</p>
+                </div>
+            </div>
         </div>
 
         <!-- 5. Tugash oynasi -->
@@ -87,6 +94,24 @@
 
             <button class="btn" id="goToAskFromFinishBtn">Menga savol qoldirish</button>
             <button class="btn btn-outline" id="restartBtn">Qaytadan o'ynash</button>
+        </div>
+
+        <!-- 6. Admin paneli (faqat welor / 1909 uchun) -->
+        <div id="adminScreen" style="display: none;">
+            <div class="title-serif">Admin paneli</div>
+            <p class="subtitle">Foydalanuvchilardan kelgan barcha savollar:</p>
+
+            <div class="qa-section" style="margin-top: 10px; border-top: none; padding-top: 0;">
+                <div class="qa-header">
+                    <span>Kelgan savollar</span>
+                    <button type="button" class="qa-refresh-btn" id="adminRefreshBtn">Yangilash</button>
+                </div>
+                <div id="adminQaList" class="qa-list">
+                    <p class="qa-empty">Yuklanmoqda...</p>
+                </div>
+            </div>
+
+            <button class="btn btn-outline" id="adminLogoutBtn">Chiqish</button>
         </div>
 
     </div>

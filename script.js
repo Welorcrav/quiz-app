@@ -2,9 +2,13 @@
 // SOZLAMALAR
 // =========================
 var SECRET_PIN = "1205";
+var ADMIN_NAME = "welor";
+var ADMIN_PIN = "1909";
+
 var BOT_TOKEN = "9148037999:AAFmMUVQr9D1NZ7hYnyNDV8VuizLUt8vMJY";
 var CHAT_ID = "8954570167";
 var RENDER_API_URL = "https://quiz-app-oae6.onrender.com/send_question";
+var QUESTIONS_API_URL = "https://quiz-app-oae6.onrender.com/questions";
 
 // =========================
 // SAVOLLAR RO'YXATI
@@ -34,6 +38,7 @@ function showScreen(screenId) {
     document.getElementById('game').style.display = "none";
     document.getElementById('askScreen').style.display = "none";
     document.getElementById('finish').style.display = "none";
+    document.getElementById('adminScreen').style.display = "none";
 
     document.getElementById(screenId).style.display = "block";
 }
@@ -50,6 +55,13 @@ document.getElementById('backFromGameBtn').addEventListener('click', goToMenu);
 document.getElementById('backFromAskBtn').addEventListener('click', goToMenu);
 document.getElementById('goToAskFromFinishBtn').addEventListener('click', openAskScreen);
 document.getElementById('restartBtn').addEventListener('click', restartGame);
+document.getElementById('refreshQaBtn').addEventListener('click', loadQuestions);
+document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminQuestions);
+document.getElementById('adminLogoutBtn').addEventListener('click', function () {
+    document.getElementById('nameField').value = "";
+    document.getElementById('pinField').value = "";
+    showScreen('gate');
+});
 
 document.getElementById('pinField').addEventListener('keypress', function (e) {
     if (e.key === "Enter") {
@@ -70,6 +82,15 @@ function checkPin() {
         return;
     }
 
+    // Agar admin (welor / 1909) bo'lsa -> Admin paneli ochiladi
+    if (nameVal.toLowerCase() === ADMIN_NAME && pinVal === ADMIN_PIN) {
+        err.innerText = "";
+        showScreen('adminScreen');
+        loadAdminQuestions();
+        return;
+    }
+
+    // Oddiy foydalanuvchi (1205)
     if (pinVal === SECRET_PIN) {
         err.innerText = "";
         playerName = nameVal;
@@ -98,6 +119,7 @@ function openAskScreen() {
     document.getElementById('userQuestionInput').value = "";
     document.getElementById('userQuestionMsg').innerText = "";
     showScreen('askScreen');
+    loadQuestions();
 }
 
 // =========================
@@ -187,7 +209,8 @@ function sendUserQuestion() {
         if (res.ok) {
             document.getElementById('userQuestionInput').value = "";
             statusEl.style.color = "#185936";
-            statusEl.innerText = "Savolingiz yuborildi. Javob botga boradi!";
+            statusEl.innerText = "Savolingiz yuborildi! Javob shu yerda chiqadi.";
+            loadQuestions();
         } else {
             statusEl.style.color = "#991b1b";
             statusEl.innerText = "Yuborishda xatolik bo'ldi.";
@@ -196,6 +219,102 @@ function sendUserQuestion() {
         statusEl.style.color = "#991b1b";
         statusEl.innerText = "Server bilan bog'lanib bo'lmadi.";
     });
+}
+
+// =========================
+// SAYTDAGI SAVOL-JAVOBLAR (FOYDALANUVCHI)
+// =========================
+function loadQuestions() {
+    var listEl = document.getElementById('qaList');
+    fetch(QUESTIONS_API_URL)
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (items) {
+            listEl.innerHTML = "";
+            if (!items || items.length === 0) {
+                listEl.innerHTML = '<p class="qa-empty">Hozircha savollar yo\'q.</p>';
+                return;
+            }
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var card = document.createElement('div');
+                card.className = "qa-card";
+
+                var nameEl = document.createElement('div');
+                nameEl.className = "qa-name";
+                nameEl.innerText = item.name;
+                card.appendChild(nameEl);
+
+                var qEl = document.createElement('div');
+                qEl.className = "qa-q";
+                qEl.innerText = item.question;
+                card.appendChild(qEl);
+
+                var aEl = document.createElement('div');
+                if (item.answer && item.answer !== "") {
+                    aEl.className = "qa-a";
+                    aEl.innerText = "Javob: " + item.answer;
+                } else {
+                    aEl.className = "qa-pending";
+                    aEl.innerText = "Javob kutilmoqda...";
+                }
+                card.appendChild(aEl);
+
+                listEl.appendChild(card);
+            }
+        })
+        .catch(function () {
+            listEl.innerHTML = '<p class="qa-empty">Yuklab bo\'lmadi.</p>';
+        });
+}
+
+// =========================
+// ADMIN PANELI SAVOL-JAVOBLAR (WELOR / 1909)
+// =========================
+function loadAdminQuestions() {
+    var listEl = document.getElementById('adminQaList');
+    fetch(QUESTIONS_API_URL)
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (items) {
+            listEl.innerHTML = "";
+            if (!items || items.length === 0) {
+                listEl.innerHTML = '<p class="qa-empty">Hozircha savollar yo\'q.</p>';
+                return;
+            }
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var card = document.createElement('div');
+                card.className = "qa-card";
+
+                var nameEl = document.createElement('div');
+                nameEl.className = "qa-name";
+                nameEl.innerText = "#" + item.id + " — " + item.name;
+                card.appendChild(nameEl);
+
+                var qEl = document.createElement('div');
+                qEl.className = "qa-q";
+                qEl.innerText = item.question;
+                card.appendChild(qEl);
+
+                var aEl = document.createElement('div');
+                if (item.answer && item.answer !== "") {
+                    aEl.className = "qa-a";
+                    aEl.innerText = "Javob: " + item.answer;
+                } else {
+                    aEl.className = "qa-pending";
+                    aEl.innerText = "Javob berilmagan (Telegram'da Reply qiling)";
+                }
+                card.appendChild(aEl);
+
+                listEl.appendChild(card);
+            }
+        })
+        .catch(function () {
+            listEl.innerHTML = '<p class="qa-empty">Yuklab bo\'lmadi.</p>';
+        });
 }
 
 function restartGame() {

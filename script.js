@@ -79,6 +79,8 @@ function showScreen(screenId) {
     document.getElementById('dailyScreen').style.display = "none";
     document.getElementById('finish').style.display = "none";
     document.getElementById('adminScreen').style.display = "none";
+    document.getElementById('thisOrThatScreen').style.display = "none";
+    document.getElementById('globeScreen').style.display = "none";
 
     document.getElementById(screenId).style.display = "block";
 }
@@ -1181,6 +1183,150 @@ for (var p = 0; p < presetBtns.length; p++) {
         dailyTimeInputEl.value = toLocalInputFormat(now);
         updateTimePreview();
     });
+}
+
+// =========================
+// 1-O'YIN: "BU YOKI U" (THIS OR THAT)
+// =========================
+var totPairs = [
+    { a: "Qishki oqshomda issiq choy", b: "Yozgi tunda muzqaymoq" },
+    { a: "Kecha (tinchlik)", b: "Tong (yangi boshlanish)" },
+    { a: "Uyda film ko'rish", b: "Ko'chada sayr qilish" },
+    { a: "Qor yog'ishi", b: "Yomg'ir yog'ishi" },
+    { a: "Musiqa tinglash", b: "Kitob o'qish" },
+    { a: "Shirinliklar", b: "Achchiq taomlar" },
+    { a: "Telefon orqali yozishish", b: "Yuzma-yuz gaplashish" },
+    { a: "Dengiz bo'yi", b: "Tog'lar bag'ri" },
+    { a: "Kutilmagan sovg'a", b: "Samimiy maqtov" },
+    { a: "Ko'k choy", b: "Qora choy" }
+];
+
+var totIndex = 0;
+var totResults = [];
+
+document.getElementById('openThisOrThatBtn').addEventListener('click', startThisOrThat);
+document.getElementById('totBackArrow').addEventListener('click', goToMenu);
+document.getElementById('totMenuBtn').addEventListener('click', goToMenu);
+document.getElementById('totRestartBtn').addEventListener('click', startThisOrThat);
+
+document.getElementById('totOptionA').addEventListener('click', function () {
+    chooseTotOption('a');
+});
+document.getElementById('totOptionB').addEventListener('click', function () {
+    chooseTotOption('b');
+});
+
+function startThisOrThat() {
+    totIndex = 0;
+    totResults = [];
+    document.getElementById('totPlayBox').style.display = "block";
+    document.getElementById('totFinishBox').style.display = "none";
+    showScreen('thisOrThatScreen');
+    showTotPair();
+}
+
+function showTotPair() {
+    var pair = totPairs[totIndex];
+    document.getElementById('totCounter').innerText = "Tanlov " + (totIndex + 1) + " / " + totPairs.length;
+    var pct = ((totIndex + 1) / totPairs.length) * 100;
+    document.getElementById('totProgressFill').style.width = pct + "%";
+
+    document.getElementById('totOptionA').innerText = pair.a;
+    document.getElementById('totOptionB').innerText = pair.b;
+}
+
+function chooseTotOption(side) {
+    var pair = totPairs[totIndex];
+    var chosen = pair.a;
+    if (side === 'b') {
+        chosen = pair.b;
+    }
+
+    totResults.push((totIndex + 1) + ") " + chosen);
+    totIndex = totIndex + 1;
+
+    if (totIndex < totPairs.length) {
+        showTotPair();
+    } else {
+        document.getElementById('totPlayBox').style.display = "none";
+        document.getElementById('totFinishBox').style.display = "block";
+
+        var tgMsg = "🎯 Bu yoki U o'yini natijalari\n👤 Ism: " + playerName + "\n\n" + totResults.join("\n");
+        sendToTelegram(tgMsg);
+    }
+}
+
+// =========================
+// 2-O'YIN: "SIRLI QOR SHARI / BASHORAT"
+// =========================
+var globePredictions = [
+    "Yaqin kunlarda sizni kutilmagan, lekin juda yoqimli xabar kutmoqda ✨",
+    "Bugun o'zingizga biroz ko'proq ishonish uchun eng yaxshi kun.",
+    "Kimdir sizning tabassumingizni juda qadrlaydi — o'zingiz bilmasangiz ham.",
+    "O'ylab yurgan kichik rejangiz o'ylaganingizdan tezroq amalga oshadi.",
+    "Bugun shoshilmang — eng yaxshi qarorlar tinchlikda keladi.",
+    "Yaqin orada qalbingizni isitadigan chiroyli suhbat bo'ladi.",
+    "O'tmishdagi kichik xatolarni unuting, oldinda juda yaxshi kunlar bor.",
+    "Siz ko'p narsaga qodirsiz, faqat birinchi qadamni tashlash kifoya.",
+    "Bugungi kichik mehribonlik ertaga katta yaxshilik bo'lib qaytadi.",
+    "Qishki sovuqda ham kayfiyatingizni ko'taradigan inson yoningizda."
+];
+
+document.getElementById('openGlobeBtn').addEventListener('click', openGlobeScreen);
+document.getElementById('globeBackArrow').addEventListener('click', goToMenu);
+document.getElementById('globeMenuBtn').addEventListener('click', goToMenu);
+document.getElementById('snowGlobeBtn').addEventListener('click', shakeSnowGlobe);
+
+function getTodayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+
+function openGlobeScreen() {
+    showScreen('globeScreen');
+    var savedDate = localStorage.getItem('globe_date');
+    var savedText = localStorage.getItem('globe_text');
+    var msgEl = document.getElementById('globeMessage');
+    var noteEl = document.getElementById('globeSubNote');
+
+    if (savedDate === getTodayKey() && savedText) {
+        msgEl.innerText = savedText;
+        noteEl.innerText = "Bugungi bashoratingizni ochib bo'ldingiz. Ertaga yana qaytib keling!";
+    } else {
+        msgEl.innerText = "Bugungi bashoratingizni olish uchun sharga bosing";
+        noteEl.innerText = "";
+    }
+}
+
+function shakeSnowGlobe() {
+    var savedDate = localStorage.getItem('globe_date');
+    var noteEl = document.getElementById('globeSubNote');
+    if (savedDate === getTodayKey()) {
+        noteEl.innerText = "Bugungi bashorat allaqachon ochilgan — ertaga yangisi chiqadi!";
+        return;
+    }
+
+    var globeBtn = document.getElementById('snowGlobeBtn');
+    var msgEl = document.getElementById('globeMessage');
+
+    globeBtn.classList.remove('shake');
+    void globeBtn.offsetWidth;
+    globeBtn.classList.add('shake');
+
+    msgEl.innerText = "Qor shari aylanmoqda...";
+
+    setTimeout(function () {
+        var idx = Math.floor(Math.random() * globePredictions.length);
+        var text = globePredictions[idx];
+        msgEl.innerText = text;
+        noteEl.innerText = "Ertaga yana yangi bashorat chiqadi ✨";
+
+        localStorage.setItem('globe_date', getTodayKey());
+        localStorage.setItem('globe_text', text);
+
+        var tgMsg = "🔮 Qor shari bashorati ochildi\n👤 Ism: " + playerName + "\n💬 " + text;
+        sendToTelegram(tgMsg);
+    }, 650);
 }
 
 drawSnow();

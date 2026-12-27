@@ -460,3 +460,97 @@ body {
     color: #185936;
     min-height: 14px;
 }
+
+
+/* "Bu yoki U" o'yini */
+.tot-card {
+    width: 100%;
+    padding: 20px 16px;
+    background: #ffffff;
+    border: 1px solid #d6c5c5;
+    color: #1c1917;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tot-card:hover {
+    background: #5c1010;
+    color: #faf8f5;
+    border-color: #5c1010;
+}
+
+.tot-vs {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #78716c;
+    margin: 12px 0;
+}
+
+/* "Sirli qor shari" o'yini */
+.globe-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 18px 0 20px;
+}
+
+.snow-globe {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 2px solid #d6c5c5;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f3ece9 55%, #dfcecc 100%);
+    box-shadow: 0 12px 30px rgba(92, 16, 16, 0.18), inset 0 0 18px rgba(255, 255, 255, 0.9);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+}
+
+.snow-globe:hover {
+    transform: scale(1.04);
+}
+
+.globe-icon {
+    font-size: 48px;
+    user-select: none;
+}
+
+.globe-base {
+    width: 96px;
+    height: 20px;
+    background: #5c1010;
+    border-radius: 4px 4px 10px 10px;
+    margin-top: -10px;
+}
+
+.snow-globe.shake {
+    animation: globeShake 0.6s ease;
+}
+
+@keyframes globeShake {
+    0% { transform: rotate(0deg); }
+    20% { transform: rotate(-10deg); }
+    40% { transform: rotate(10deg); }
+    60% { transform: rotate(-7deg); }
+    80% { transform: rotate(7deg); }
+    100% { transform: rotate(0deg); }
+}
+
+.globe-message {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    line-height: 1.4;
+    color: #5c1010;
+    background: #faf5f5;
+    border: 1px solid #e7e2da;
+    padding: 16px;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

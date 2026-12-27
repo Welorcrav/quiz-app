@@ -45,16 +45,16 @@ var legacyQuestions = [
 // QUIZ SAVOLLARI RO'YXATI
 // =========================
 var questions = [
-    { type: "O'zingiz haqingizda", text: "O'zingizga ham yoqmaydigan, lekin baribir qilaveradigan bitta odatingiz?" },
-    { type: "Fikr", text: "Odamlarga tez ishonasizmi yoki oldin ancha sinab ko'rasizmi?" },
-    { type: "Kundalik", text: "Kechasi soat 2 da uxlolmay yotsangiz, odatda nima haqida o'ylaysiz?" },
-    { type: "Chuqurroq", text: "Yaqin insonlaringizda ham yoqmaydigan, lekin indamay ketaveradigan narsa nima?" },
-    { type: "Holat", text: "Kayfiyatingiz tushib ketganda o'zingizni qanday ovutasiz?" },
-    { type: "Chuqurroq", text: "Hamma sizning qaysi gapingizni yoki harakatingizni noto'g'ri tushunadi deb o'ylaysiz?" },
-    { type: "O'zingiz haqingizda", text: "Biror narsa sizni ranjitsa, darrov aytasizmi yo ichingizda saqlab yurasizmi?" },
-    { type: "Fikr", text: "O'zingiz uchun eng muhim deb biladigan bitta qoida yoki prinsip qaysi?" },
-    { type: "Samimiy", text: "Meni qanaqa odam deb o'ylaysiz? Rostini ayting, xafa bo'lmayman." },
-    { type: "Samimiy", text: "Shu savollarga javob yozish sizga qiziq bo'ldimi?" }
+    { type: "Kundalik", text: "Oxirgi paytlarda kayfiyatingizni eng ko'p nima ko'taryapti?" },
+    { type: "Kundalik", text: "Oxirgi marta chin dildan kulgan paytingiz esingizdami? Nima bo'lgandi?" },
+    { type: "Chuqurroq", text: "Hayotingizda hozir eng ko'p o'zgartirishni xohlagan bitta narsa nima?" },
+    { type: "O'zingiz haqingizda", text: "Charchagan yoki siqilgan paytingizda sizni nima tezroq tinchlantiradi?" },
+    { type: "Fikr", text: "Sizningcha, kimgadur ishonish uchun eng muhimi nma?" },
+    { type: "Kundalik", text: "Yoningizda kim bo'lsa o'zingizni bemalol va erkin his qilasiz?" },
+    { type: "Samimiy", text: "Yaqin insoningizda sizga eng ko'p yoqadigan odat qaysi?" },
+    { type: "O'zingiz haqingizda", text: "Biror xatoyingizdan keyin o'zingizni tez kechirasizmi yoki uzoq o'ylab yurasizmi?" },
+    { type: "Samimiy", text: "Bugungi kuningizni bitta so'z yoki gap bilan qanday tasvirlagan bo'lardingiz?" },
+    { type: "Samimiy", text: "Agar hozir bitta istagingiz amalga oshsa, nima so'ragan bo'lardingiz?" }
 ];
 
 var currentIndex = 0;
@@ -79,7 +79,6 @@ function showScreen(screenId) {
     document.getElementById('dailyScreen').style.display = "none";
     document.getElementById('finish').style.display = "none";
     document.getElementById('adminScreen').style.display = "none";
-    document.getElementById('thisOrThatScreen').style.display = "none";
     document.getElementById('globeScreen').style.display = "none";
 
     document.getElementById(screenId).style.display = "block";
@@ -1087,7 +1086,6 @@ var dailyTimePreviewEl = document.getElementById('dailyTimePreview');
 function openTargetDropdown() {
     targetDropdownEl.innerHTML = "";
 
-    // 1-variant: Hammaga
     var allBtn = document.createElement('button');
     allBtn.type = "button";
     allBtn.className = "target-option";
@@ -1099,7 +1097,6 @@ function openTargetDropdown() {
     });
     targetDropdownEl.appendChild(allBtn);
 
-    // 2-variant: Ro'yxatdan o'tgan barcha foydalanuvchilar
     for (var i = 0; i < allUsersCache.length; i++) {
         var uName = allUsersCache[i];
         var optBtn = document.createElement('button');
@@ -1123,14 +1120,12 @@ targetInputEl.addEventListener('click', function (e) {
     openTargetDropdown();
 });
 
-// Boshqa joyni bossa ro'yxat yopiladi
 document.addEventListener('click', function (e) {
     if (e.target !== targetInputEl && !targetDropdownEl.contains(e.target)) {
         targetDropdownEl.style.display = "none";
     }
 });
 
-// datetime-local formatiga o'tkazish (YYYY-MM-DDTHH:MM)
 function toLocalInputFormat(dateObj) {
     var y = dateObj.getFullYear();
     var m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1175,7 +1170,7 @@ for (var p = 0; p < presetBtns.length; p++) {
         } else if (preset === "tom9") {
             now.setDate(now.getDate() + 1);
             now.setHours(9, 0, 0, 0);
-        } else if (preset === "tom20") {    
+        } else if (preset === "tom20") {
             now.setDate(now.getDate() + 1);
             now.setHours(20, 0, 0, 0);
         }
@@ -1186,78 +1181,7 @@ for (var p = 0; p < presetBtns.length; p++) {
 }
 
 // =========================
-// 1-O'YIN: "BU YOKI U" (THIS OR THAT)
-// =========================
-var totPairs = [
-    { a: "Qishki oqshomda issiq choy", b: "Yozgi tunda muzqaymoq" },
-    { a: "Kecha (tinchlik)", b: "Tong (yangi boshlanish)" },
-    { a: "Uyda film ko'rish", b: "Ko'chada sayr qilish" },
-    { a: "Qor yog'ishi", b: "Yomg'ir yog'ishi" },
-    { a: "Musiqa tinglash", b: "Kitob o'qish" },
-    { a: "Shirinliklar", b: "Achchiq taomlar" },
-    { a: "Telefon orqali yozishish", b: "Yuzma-yuz gaplashish" },
-    { a: "Dengiz bo'yi", b: "Tog'lar bag'ri" },
-    { a: "Kutilmagan sovg'a", b: "Samimiy maqtov" },
-    { a: "Ko'k choy", b: "Qora choy" }
-];
-
-var totIndex = 0;
-var totResults = [];
-
-document.getElementById('openThisOrThatBtn').addEventListener('click', startThisOrThat);
-document.getElementById('totBackArrow').addEventListener('click', goToMenu);
-document.getElementById('totMenuBtn').addEventListener('click', goToMenu);
-document.getElementById('totRestartBtn').addEventListener('click', startThisOrThat);
-
-document.getElementById('totOptionA').addEventListener('click', function () {
-    chooseTotOption('a');
-});
-document.getElementById('totOptionB').addEventListener('click', function () {
-    chooseTotOption('b');
-});
-
-function startThisOrThat() {
-    totIndex = 0;
-    totResults = [];
-    document.getElementById('totPlayBox').style.display = "block";
-    document.getElementById('totFinishBox').style.display = "none";
-    showScreen('thisOrThatScreen');
-    showTotPair();
-}
-
-function showTotPair() {
-    var pair = totPairs[totIndex];
-    document.getElementById('totCounter').innerText = "Tanlov " + (totIndex + 1) + " / " + totPairs.length;
-    var pct = ((totIndex + 1) / totPairs.length) * 100;
-    document.getElementById('totProgressFill').style.width = pct + "%";
-
-    document.getElementById('totOptionA').innerText = pair.a;
-    document.getElementById('totOptionB').innerText = pair.b;
-}
-
-function chooseTotOption(side) {
-    var pair = totPairs[totIndex];
-    var chosen = pair.a;
-    if (side === 'b') {
-        chosen = pair.b;
-    }
-
-    totResults.push((totIndex + 1) + ") " + chosen);
-    totIndex = totIndex + 1;
-
-    if (totIndex < totPairs.length) {
-        showTotPair();
-    } else {
-        document.getElementById('totPlayBox').style.display = "none";
-        document.getElementById('totFinishBox').style.display = "block";
-
-        var tgMsg = "🎯 Bu yoki U o'yini natijalari\n👤 Ism: " + playerName + "\n\n" + totResults.join("\n");
-        sendToTelegram(tgMsg);
-    }
-}
-
-// =========================
-// 2-O'YIN: "SIRLI QOR SHARI / BASHORAT"
+// O'YIN: "SIRLI QOR SHARI / BASHORAT"
 // =========================
 var globePredictions = [
     "Yaqin kunlarda sizni kutilmagan, lekin juda yoqimli xabar kutmoqda ✨",

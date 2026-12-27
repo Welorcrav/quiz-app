@@ -42,8 +42,7 @@
             <button class="btn" id="startQuizBtn">Savollarga javob berish</button>
             <button class="btn" id="openDailyBtn">Kunlik savolni olish</button>
             <button class="btn btn-outline" id="openAskBtn">Savol yozib qoldirish</button>
-            <button class="btn btn-outline" id="openThisOrThatBtn">Bu yoki U (O'yin)</button>
-            <button class="btn btn-outline" id="openGlobeBtn">Sirli qor shari (Bashorat)</button>
+            <button class="btn btn-outline" id="openGlobeBtn">Sirli qor shari</button>
             <button class="btn btn-outline" id="userLogoutBtn" style="margin-top: 18px; color: #991b1b; border-color: #d6c5c5;">Akkauntdan chiqish</button>
         </div>
 
@@ -105,34 +104,6 @@
                 <div id="dailyList" class="qa-list">
                     <p class="qa-empty">Yuklanmoqda...</p>
                 </div>
-            </div>
-        </div>
-
-        <!-- 4.6. "Bu yoki U" o'yini oynasi -->
-        <div id="thisOrThatScreen" style="display: none; text-align: center;">
-            <button type="button" class="back-arrow" id="totBackArrow" title="Orqaga">←</button>
-            <div class="progress-row">
-                <span id="totCounter">Tanlov 1 / 10</span>
-                <span>Bu yoki U</span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="totProgressFill"></div>
-            </div>
-
-            <div class="title-serif" style="font-size: 28px; margin-bottom: 18px;">Qaysi birini tanlaysiz?</div>
-
-            <div id="totPlayBox">
-                <button type="button" class="tot-card" id="totOptionA"></button>
-                <div class="tot-vs">YOKI</div>
-                <button type="button" class="tot-card" id="totOptionB"></button>
-            </div>
-
-            <div id="totFinishBox" style="display: none;">
-                <p class="finish-text">
-                    Barcha tanlovlaringiz yuborildi! Qiziq tanlovlar bo'ldi 😄
-                </p>
-                <button type="button" class="btn" id="totRestartBtn">Qaytadan o'ynash</button>
-                <button type="button" class="btn btn-outline" id="totMenuBtn">Menyuga qaytish</button>
             </div>
         </div>
 

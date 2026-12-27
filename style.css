@@ -461,34 +461,6 @@ body {
     min-height: 14px;
 }
 
-
-/* "Bu yoki U" o'yini */
-.tot-card {
-    width: 100%;
-    padding: 20px 16px;
-    background: #ffffff;
-    border: 1px solid #d6c5c5;
-    color: #1c1917;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.tot-card:hover {
-    background: #5c1010;
-    color: #faf8f5;
-    border-color: #5c1010;
-}
-
-.tot-vs {
-    font-size: 11px;
-    letter-spacing: 2px;
-    color: #78716c;
-    margin: 12px 0;
-}
-
 /* "Sirli qor shari" o'yini */
 .globe-wrap {
     display: flex;

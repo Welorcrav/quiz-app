@@ -1074,4 +1074,113 @@ window.addEventListener('resize', function () {
     h = canvas.height = window.innerHeight;
 });
 
+// =========================
+// ADMIN: "KIMGA?" DROPDOWN VA TEZKOR VAQT TANLASH
+// =========================
+var targetInputEl = document.getElementById('dailyTargetInput');
+var targetDropdownEl = document.getElementById('dailyTargetDropdown');
+var dailyTimeInputEl = document.getElementById('dailyTimeInput');
+var dailyTimePreviewEl = document.getElementById('dailyTimePreview');
+
+function openTargetDropdown() {
+    targetDropdownEl.innerHTML = "";
+
+    // 1-variant: Hammaga
+    var allBtn = document.createElement('button');
+    allBtn.type = "button";
+    allBtn.className = "target-option";
+    allBtn.style.fontWeight = "500";
+    allBtn.innerText = "Hammaga";
+    allBtn.addEventListener('click', function () {
+        targetInputEl.value = "";
+        targetDropdownEl.style.display = "none";
+    });
+    targetDropdownEl.appendChild(allBtn);
+
+    // 2-variant: Ro'yxatdan o'tgan barcha foydalanuvchilar
+    for (var i = 0; i < allUsersCache.length; i++) {
+        var uName = allUsersCache[i];
+        var optBtn = document.createElement('button');
+        optBtn.type = "button";
+        optBtn.className = "target-option";
+        optBtn.innerText = uName;
+        optBtn.addEventListener('click', (function (chosen) {
+            return function () {
+                targetInputEl.value = chosen;
+                targetDropdownEl.style.display = "none";
+            };
+        })(uName));
+        targetDropdownEl.appendChild(optBtn);
+    }
+
+    targetDropdownEl.style.display = "block";
+}
+
+targetInputEl.addEventListener('click', function (e) {
+    e.stopPropagation();
+    openTargetDropdown();
+});
+
+// Boshqa joyni bossa ro'yxat yopiladi
+document.addEventListener('click', function (e) {
+    if (e.target !== targetInputEl && !targetDropdownEl.contains(e.target)) {
+        targetDropdownEl.style.display = "none";
+    }
+});
+
+// datetime-local formatiga o'tkazish (YYYY-MM-DDTHH:MM)
+function toLocalInputFormat(dateObj) {
+    var y = dateObj.getFullYear();
+    var m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    var d = String(dateObj.getDate()).padStart(2, '0');
+    var hh = String(dateObj.getHours()).padStart(2, '0');
+    var mm = String(dateObj.getMinutes()).padStart(2, '0');
+    return y + "-" + m + "-" + d + "T" + hh + ":" + mm;
+}
+
+function updateTimePreview() {
+    var val = dailyTimeInputEl.value;
+    if (!val || val === "") {
+        dailyTimePreviewEl.innerText = "Darhol chiqadi";
+        return;
+    }
+    var chosenDate = new Date(val);
+    var diff = chosenDate.getTime() - Date.now();
+    if (diff <= 0) {
+        dailyTimePreviewEl.innerText = "Darhol chiqadi";
+    } else {
+        dailyTimePreviewEl.innerText = "Ochishga: " + formatCountdown(diff) + " qoladi";
+    }
+}
+
+dailyTimeInputEl.addEventListener('input', updateTimePreview);
+
+var presetBtns = document.querySelectorAll('.quick-time-btn');
+for (var p = 0; p < presetBtns.length; p++) {
+    presetBtns[p].addEventListener('click', function () {
+        var preset = this.getAttribute('data-preset');
+        var now = new Date();
+
+        if (preset === "now") {
+            dailyTimeInputEl.value = "";
+            updateTimePreview();
+            return;
+        }
+        if (preset === "1h") {
+            now.setHours(now.getHours() + 1);
+        } else if (preset === "3h") {
+            now.setHours(now.getHours() + 3);
+        } else if (preset === "tom9") {
+            now.setDate(now.getDate() + 1);
+            now.setHours(9, 0, 0, 0);
+        } else if (preset === "tom20") {    
+            now.setDate(now.getDate() + 1);
+            now.setHours(20, 0, 0, 0);
+        }
+
+        dailyTimeInputEl.value = toLocalInputFormat(now);
+        updateTimePreview();
+    });
+}
+
 drawSnow();

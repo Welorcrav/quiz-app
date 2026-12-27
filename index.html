@@ -124,14 +124,32 @@
             <p class="subtitle" id="adminSubtitle">Ro'yxatdan o'tgan foydalanuvchilar:</p>
 
             <!-- Kunlik savol qo'shish qismi -->
-            <div id="adminDailyBox" style="margin-bottom: 18px; text-align: left; background: #ffffff; border: 1px solid #e7e2da; padding: 12px;">
-                <div class="qa-header" style="margin-bottom: 8px;">
+            <div id="adminDailyBox" style="margin-bottom: 18px; text-align: left; background: #ffffff; border: 1px solid #e7e2da; padding: 14px;">
+                <div class="qa-header" style="margin-bottom: 10px;">
                     <span>Yangi kunlik savol qo'shish</span>
                 </div>
-                <input type="text" id="dailyTargetInput" class="text-input" placeholder="Kimga? (bo'sh qoldirsangiz - hammaga)" style="font-size: 13px; margin-bottom: 8px;">
-                <label class="input-label" for="dailyTimeInput" style="margin-top: 6px; margin-bottom: 4px;">Chiqish vaqti (ixtiyoriy)</label>
-                <input type="datetime-local" id="dailyTimeInput" class="text-input" style="font-size: 13px; margin-bottom: 10px;">
-                <textarea id="dailyQuestionInput" class="answer-area" placeholder="Kunlik savolingizni yozing..." style="min-height: 60px; font-size: 13px;"></textarea>
+
+                <!-- 1. Kimga? (dropdown bilan) -->
+                <div class="target-picker-wrap">
+                    <input type="text" id="dailyTargetInput" class="text-input" placeholder="Kimga? (bosing — ro'yxat chiqadi)" autocomplete="off" style="font-size: 13px; margin-bottom: 4px;">
+                    <div id="dailyTargetDropdown" class="target-dropdown" style="display: none;"></div>
+                </div>
+
+                <!-- 2. Tezkor vaqt tugmalari + sana-vaqt -->
+                <label class="input-label" style="margin-top: 12px; margin-bottom: 6px;">Chiqish vaqti (tezkor tanlash)</label>
+                <div class="quick-time-row">
+                    <button type="button" class="quick-time-btn" data-preset="now">Hozir</button>
+                    <button type="button" class="quick-time-btn" data-preset="1h">+1 soat</button>
+                    <button type="button" class="quick-time-btn" data-preset="3h">+3 soat</button>
+                    <button type="button" class="quick-time-btn" data-preset="tom9">Ertaga 09:00</button>
+                    <button type="button" class="quick-time-btn" data-preset="tom20">Ertaga 20:00</button>
+                </div>
+
+                <input type="datetime-local" id="dailyTimeInput" class="text-input nice-date-input">
+                <div id="dailyTimePreview" class="time-preview-text">Darhol chiqadi</div>
+
+                <!-- 3. Savol matni -->
+                <textarea id="dailyQuestionInput" class="answer-area" placeholder="Kunlik savolingizni yozing..." style="min-height: 60px; font-size: 13px; margin-top: 10px;"></textarea>
                 <button type="button" class="btn" id="addDailyBtn" style="margin-top: 10px; padding: 10px;">Savolni yuborish</button>
                 <div class="error-text" id="adminDailyMsg" style="min-height: 14px;"></div>
             </div>

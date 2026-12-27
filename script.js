@@ -353,13 +353,13 @@ function sendUserQuestion() {
     }).then(function () {
         document.getElementById('userQuestionInput').value = "";
         statusEl.style.color = "#185936";
-        statusEl.innerText = "Savolingiz yuborildi! Javob shu yerda chiqadi.";
+        statusEl.innerText = "Savolingiz yuborildi! Javob shu yerda ko'rinadi.";
 
         var tgMsg = "❓ Yangi savol (Firebase)\n👤 Ism: " + playerName + "\n\n💬 " + qText;
         sendToTelegram(tgMsg);
     }).catch(function () {
         statusEl.style.color = "#991b1b";
-        statusEl.innerText = "Yuborishda xatolik bo'ldi.";
+        statusEl.innerText = "Yuborishda xatolik bo'ldi. Internetni tekshiring.";
     });
 }
 
@@ -516,6 +516,7 @@ function addDailyQuestion() {
     }).then(function () {
         document.getElementById('dailyQuestionInput').value = "";
         document.getElementById('dailyTimeInput').value = "";
+        document.getElementById('dailyTimePreview').innerText = "Darhol chiqadi";
         msgEl.style.color = "#185936";
         if (releaseTime > Date.now()) {
             msgEl.innerText = "Kunlik savol belgilangan vaqtga qo'yildi!";
@@ -687,6 +688,9 @@ function loadDailyQuestionsForUser() {
                     }
                 }, 1000);
             }
+        }, function () {
+            listEl.innerHTML = '<p class="qa-empty">Internet bilan muammo bo\'ldi. Ma\'lumot kelmadi.</p>' +
+                               '<button type="button" class="qa-refresh-btn" style="display:block;margin:8px auto 0;" onclick="loadDailyQuestionsForUser()">Qayta urinish</button>';
         });
 }
 
@@ -748,7 +752,8 @@ function loadAdminData() {
                 }
             });
     }).catch(function () {
-        document.getElementById('adminUsersList').innerHTML = '<p class="qa-empty">Yuklab bo\'lmadi (Firestore qoidalarini tekshiring).</p>';
+        document.getElementById('adminUsersList').innerHTML = '<p class="qa-empty">Internet bilan muammo bo\'ldi. Yuklab bo\'lmadi.</p>' +
+                                                              '<button type="button" class="qa-refresh-btn" style="display:block;margin:8px auto 0;" onclick="loadAdminData()">Qayta urinish</button>';
     });
 }
 
@@ -973,7 +978,8 @@ function listenToQuestions(mode) {
                 listEl.innerHTML = '<p class="qa-empty">Siz hali savol yubormagansiz.</p>';
             }
         }, function () {
-            listEl.innerHTML = '<p class="qa-empty">Yuklab bo\'lmadi (Firestore qoidalarini tekshiring).</p>';
+            listEl.innerHTML = '<p class="qa-empty">Internet bilan muammo bo\'ldi. Ma\'lumot kelmadi.</p>' +
+                               '<button type="button" class="qa-refresh-btn" style="display:block;margin:8px auto 0;" onclick="listenToQuestions(\'user\')">Qayta urinish</button>';
         });
 }
 

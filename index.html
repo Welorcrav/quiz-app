@@ -39,10 +39,26 @@
             <div class="title-serif" id="menuGreeting">Salom</div>
             <p class="subtitle">Nima qilmoqchisiz? Quyidagilardan birini tanlang:</p>
 
-            <button class="btn" id="startQuizBtn">Savollarga javob berish</button>
-            <button class="btn" id="openDailyBtn">Kunlik savolni olish</button>
-            <button class="btn btn-outline" id="openAskBtn">Savol yozib qoldirish</button>
-            <button class="btn btn-outline" id="openGlobeBtn">Sirli qor shari</button>
+            <div class="menu-item">
+                <button class="btn" id="startQuizBtn">Savollarga javob berish</button>
+                <span class="menu-hint">10 ta qisqa va samimiy savol</span>
+            </div>
+
+            <div class="menu-item">
+                <button class="btn" id="openDailyBtn">Kunlik savolni olish</button>
+                <span class="menu-hint">Vaqti kelganda avtomatik ochiladi</span>
+            </div>
+
+            <div class="menu-item">
+                <button class="btn btn-outline" id="openAskBtn">Savol yozib qoldirish</button>
+                <span class="menu-hint">Menga savolingiz bo'lsa, shu yerda yozing</span>
+            </div>
+
+            <div class="menu-item">
+                <button class="btn btn-outline" id="openGlobeBtn">Sirli qor shari</button>
+                <span class="menu-hint">Kunlik kichik bashorat</span>
+            </div>
+
             <button class="btn btn-outline" id="userLogoutBtn" style="margin-top: 18px; color: #991b1b; border-color: #d6c5c5;">Akkauntdan chiqish</button>
         </div>
 
@@ -57,8 +73,8 @@
                 <div class="progress-fill" id="progressFill"></div>
             </div>
 
-            <div class="category-tag" id="categoryTag">O'zingiz haqingizda</div>
-            <div class="question-text" id="questionText">Savol yuklanmoqda...</div>
+            <div class="category-tag" id="categoryTag">Kundalik</div>
+            <div class="question-text" id="questionText">Yuklanmoqda...</div>
 
             <textarea id="answerInput" class="answer-area" placeholder="Javobingizni shu yerga yozing..."></textarea>
             <div class="error-text" id="gameError"></div>
@@ -71,7 +87,7 @@
         <div id="askScreen">
             <button type="button" class="back-arrow" id="askBackArrow" title="Orqaga">←</button>
             <div class="title-serif">Savol qoldirish</div>
-            <p class="subtitle">Savolingizni yozing — javobim shu yerning o'zida chiqadi.</p>
+            <p class="subtitle">Savolingizni yozing, javob shu yerda ko'rinadi.</p>
 
             <textarea id="userQuestionInput" class="answer-area ask-textarea" placeholder="Savolingizni shu yerga yozing..."></textarea>
             <div class="error-text" id="userQuestionMsg"></div>
@@ -107,7 +123,7 @@
             </div>
         </div>
 
-        <!-- 4.7. "Sirli qor shari / Bashorat" oynasi -->
+        <!-- 4.6. "Sirli qor shari / Bashorat" oynasi -->
         <div id="globeScreen" style="display: none; text-align: center;">
             <button type="button" class="back-arrow" id="globeBackArrow" title="Orqaga">←</button>
             <div class="title-serif">Sirli qor shari</div>

@@ -62,6 +62,8 @@ var playerName = "";
 var qaUnsubscribe = null;
 var dailyUnsubscribe = null;
 var dailyTimerInterval = null;
+var menuDailyTimer = null;
+var menuDailyUnsubscribe = null;
 var allUsersCache = [];
 var allQuestionsCache = [];
 var selectedAdminUser = null;
@@ -134,6 +136,7 @@ function restoreSession() {
         document.getElementById('playerNameDisplay').innerText = playerName;
         document.getElementById('finishTitle').innerText = "Rahmat, " + playerName;
         showScreen('menu');
+        updateMenuDailyButton();
     } else {
         showScreen('gate');
     }
@@ -150,6 +153,18 @@ function logout() {
     if (dailyUnsubscribe) {
         dailyUnsubscribe();
         dailyUnsubscribe = null;
+    }
+    if (dailyTimerInterval) {
+        clearInterval(dailyTimerInterval);
+        dailyTimerInterval = null;
+    }
+    if (menuDailyUnsubscribe) {
+        menuDailyUnsubscribe();
+        menuDailyUnsubscribe = null;
+    }
+    if (menuDailyTimer) {
+        clearInterval(menuDailyTimer);
+        menuDailyTimer = null;
     }
     playerName = "";
     selectedAdminUser = null;
@@ -226,6 +241,7 @@ function checkPin() {
         document.getElementById('playerNameDisplay').innerText = playerName;
         document.getElementById('finishTitle').innerText = "Rahmat, " + playerName;
         showScreen('menu');
+        updateMenuDailyButton();
     } else {
         err.innerText = "Kod noto'g'ri.";
         document.getElementById('pinField').value = "";
@@ -235,6 +251,7 @@ function checkPin() {
 function goToMenu() {
     document.getElementById('userQuestionMsg').innerText = "";
     showScreen('menu');
+    updateMenuDailyButton();
 }
 
 function startQuiz() {
@@ -346,6 +363,125 @@ function sendUserQuestion() {
 }
 
 // =========================
+// VAQTNI FORMATLASH (TAYMER UCHUN)
+// =========================
+function formatCountdown(ms) {
+    if (ms <= 0) {
+        return "0 soniya";
+    }
+    var totalSeconds = Math.floor(ms / 1000);
+    var days = Math.floor(totalSeconds / 86400);
+    var hours = Math.floor((totalSeconds % 86400) / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+
+    var parts = [];
+    if (days > 0) {
+        parts.push(days + " kun");
+    }
+    if (hours > 0 || days > 0) {
+        parts.push(hours + " soat");
+    }
+    if (minutes > 0 || hours > 0 || days > 0) {
+        parts.push(minutes + " daqiqa");
+    }
+    parts.push(seconds + " soniya");
+
+    return parts.join(" ");
+}
+
+// =========================
+// MENYU: "KUNLIK SAVOLNI OLISH" TUGMASINI VAQTGA QARAB YOPISH/OCHISH
+// =========================
+function updateMenuDailyButton() {
+    var btn = document.getElementById('openDailyBtn');
+    if (!btn || !playerName) {
+        return;
+    }
+
+    if (menuDailyUnsubscribe) {
+        menuDailyUnsubscribe();
+    }
+    if (menuDailyTimer) {
+        clearInterval(menuDailyTimer);
+        menuDailyTimer = null;
+    }
+
+    menuDailyUnsubscribe = db.collection('daily_questions')
+        .onSnapshot(function (snapshot) {
+            if (menuDailyTimer) {
+                clearInterval(menuDailyTimer);
+                menuDailyTimer = null;
+            }
+
+            var now = Date.now();
+            var hasOpenQuestion = false;
+            var earliestFuture = 0;
+
+            snapshot.forEach(function (doc) {
+                var item = doc.data();
+                var isForMe = false;
+
+                if (item.target === "all") {
+                    isForMe = true;
+                } else if (item.target && item.target.toLowerCase() === playerName.toLowerCase()) {
+                    isForMe = true;
+                }
+
+                if (isForMe) {
+                    var rel = 0;
+                    if (item.releaseAt) {
+                        rel = item.releaseAt;
+                    }
+
+                    if (rel <= now) {
+                        hasOpenQuestion = true;
+                    } else {
+                        if (earliestFuture === 0 || rel < earliestFuture) {
+                            earliestFuture = rel;
+                        }
+                    }
+                }
+            });
+
+            if (hasOpenQuestion) {
+                btn.disabled = false;
+                btn.style.opacity = "1";
+                btn.style.cursor = "pointer";
+                btn.innerText = "Kunlik savolni olish";
+                return;
+            }
+
+            if (earliestFuture > 0) {
+                btn.disabled = true;
+                btn.style.opacity = "0.6";
+                btn.style.cursor = "not-allowed";
+                btn.innerText = "Yopiq (" + formatCountdown(earliestFuture - now) + ")";
+
+                menuDailyTimer = setInterval(function () {
+                    var diff = earliestFuture - Date.now();
+                    if (diff <= 0) {
+                        clearInterval(menuDailyTimer);
+                        menuDailyTimer = null;
+                        btn.disabled = false;
+                        btn.style.opacity = "1";
+                        btn.style.cursor = "pointer";
+                        btn.innerText = "Kunlik savolni olish";
+                    } else {
+                        btn.innerText = "Yopiq (" + formatCountdown(diff) + ")";
+                    }
+                }, 1000);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.style.opacity = "0.6";
+            btn.style.cursor = "not-allowed";
+            btn.innerText = "Hozircha kunlik savol yo'q";
+        });
+}
+
+// =========================
 // ADMIN: KUNLIK SAVOL QO'SHISH (VAQTI BILAN)
 // =========================
 function addDailyQuestion() {
@@ -402,31 +538,6 @@ function openDailyScreen() {
     loadDailyQuestionsForUser();
 }
 
-function formatCountdown(ms) {
-    if (ms <= 0) {
-        return "0 soniya";
-    }
-    var totalSeconds = Math.floor(ms / 1000);
-    var days = Math.floor(totalSeconds / 86400);
-    var hours = Math.floor((totalSeconds % 86400) / 3600);
-    var minutes = Math.floor((totalSeconds % 3600) / 60);
-    var seconds = totalSeconds % 60;
-
-    var parts = [];
-    if (days > 0) {
-        parts.push(days + " kun");
-    }
-    if (hours > 0 || days > 0) {
-        parts.push(hours + " soat");
-    }
-    if (minutes > 0 || hours > 0 || days > 0) {
-        parts.push(minutes + " daqiqa");
-    }
-    parts.push(seconds + " soniya");
-
-    return parts.join(" ");
-}
-
 function loadDailyQuestionsForUser() {
     if (dailyUnsubscribe) {
         dailyUnsubscribe();
@@ -458,7 +569,7 @@ function loadDailyQuestionsForUser() {
                 var isForMe = false;
                 if (item.target === "all") {
                     isForMe = true;
-                } else if (item.target.toLowerCase() === playerName.toLowerCase()) {
+                } else if (item.target && item.target.toLowerCase() === playerName.toLowerCase()) {
                     isForMe = true;
                 }
 
@@ -478,7 +589,6 @@ function loadDailyQuestionsForUser() {
                     nameEl.innerText = "Kunlik savol #" + foundCount;
                     card.appendChild(nameEl);
 
-                    // Agar vaqt hali kelmagan bo'lsa -> taymer ko'rsatamiz
                     if (releaseAt > now) {
                         var lockText = document.createElement('div');
                         lockText.className = "qa-q";
@@ -497,7 +607,6 @@ function loadDailyQuestionsForUser() {
 
                         countdownItems.push({ el: timerEl, targetTime: releaseAt });
                     } else {
-                        // Vaqt kelgan -> savol va javob yozish maydoni
                         var myKey = playerName.toLowerCase();
                         var myAnswer = "";
                         if (item.answers && item.answers[myKey]) {
@@ -556,7 +665,6 @@ function loadDailyQuestionsForUser() {
                 listEl.innerHTML = '<p class="qa-empty">Hozircha siz uchun kunlik savol yo\'q.</p>';
             }
 
-            // Har 1 soniyada taymerni yangilab turish
             if (countdownItems.length > 0) {
                 dailyTimerInterval = setInterval(function () {
                     var currentNow = Date.now();
